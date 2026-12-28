@@ -188,6 +188,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   opacity:0;visibility:hidden;transition:.3s;
 }
 #fsPill.on{opacity:1;visibility:visible}
+#soundPill{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;z-index:45;
+  transform:translateX(-50%);
+  padding:8px 18px;border-radius:999px;font-size:13px;
+  border:1px solid var(--line);color:#cdd5e0;background:rgba(16,20,26,.9);
+  opacity:0;visibility:hidden;transition:.3s;
+}
+#soundPill.on{opacity:1;visibility:visible}
 
 @media (max-width:520px){
   #quitBtn{bottom:calc(100px + env(safe-area-inset-bottom))}
@@ -224,9 +232,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     <div class="logo">🦠</div>
     <h1>病毒链接 <em>v1.0</em></h1>
     <p class="sci">学名: 点一下就出不去<br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b></p>
-    <button id="startBtn">▶ 点一下</button>
-    <p class="hint">声音 + 全屏 一起拉满</p>
-    <p id="warm">🎬 视频已经偷偷开始放了 (静音)</p>
+    <button id="startBtn">▶ 不等了 · 直接进</button>
+    <p class="hint">松手也会自动进 · 声音自动拉满</p>
+    <p id="warm">🎬 视频已经偷偷开始放了</p>
     <p class="tiny">朋友发的 · 据说出不去 · 别全信<br>🔊 手机记得把音量键按到底</p>
   </div>
 </div>
@@ -275,6 +283,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   <div id="toast"></div>
   <div id="fsPill">⛶ 点一下回全屏</div>
+  <div id="soundPill">🔊 点任意处 · 声音拉满</div>
 </div>
 
 <noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8b94a3">这链接需要 JS · 病毒要动</p></noscript>
@@ -305,14 +314,14 @@ const stage=$("stage"), v=$("v"), gate=$("gate"), infect=$("infect"), bye=$("bye
       volBtn=$("volBtn"), fsBtn=$("fsBtn"), quitBtn=$("quitBtn"),
       corner=$("corner"), bubble=$("bubble"),
       toastEl=$("toast"), fsPill=$("fsPill"), confirmEl=$("confirm"),
-      startBtn=$("startBtn"), warm=$("warm"),
+      startBtn=$("startBtn"), warm=$("warm"), soundPill=$("soundPill"),
       ifill=$("ifill"), ipct=$("ipct"), itxt=$("itxt");
 v.src = CFG.video; v.poster = CFG.poster;
 $("biliLink").href = CFG.bili;
 
 /* ── 状态 ── */
 const S = {
-  phase:"gate", started:false,
+  phase:"gate", started:false, quiet:false, soundDone:false,
   dodges:0, esc:0, rc:0, loops:0, watchMs:0,
   gaveUp:false, giveUpUntil:0, stuck99:false,
   volNag:0, lastT:0, hiddenAt:0,
@@ -419,20 +428,67 @@ function wakeOn(){
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>S.wake=w).catch(function(){}); }catch(e){}
 }
 
-/* ── 开场: 静音预热 + 点一下 ── */
+/* ── 开场: 静音预热 → 自动进 → 浏览器放行就直接出声 ── */
+S.quiet = new URLSearchParams(location.search).has("q") || location.hash === "#q";
+
 (function warmStart(){
   v.muted = true;
   const p = v.play();
   if(p && p.then) p.then(()=>warm.classList.add("on")).catch(function(){});
+  bootSound();
 })();
 
-startBtn.addEventListener("click",()=>{
-  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
-  audioOn();                 // 趁手势还在, 把音量加成挂上
+/* 浏览器放行就直接出声; 不放行就挂个药丸等第一下手势 */
+function bootSound(){
+  if(S.quiet){
+    soundPill.textContent = "🔇 本机静音 · 点我解禁";
+    soundPill.classList.add("on");
+    return;
+  }
+  v.muted = false;
+  const p = v.play();
+  if(p && p.then) p.then(()=>{ soundOn(); }).catch(()=>{
+    v.muted = true;
+    soundPill.classList.add("on");
+  });
+}
+
+function soundOn(){
+  if(S.soundDone) return;
+  S.soundDone = true;
+  v.muted = false; v.volume = 1;
+  const p = v.play(); if(p && p.catch) p.catch(function(){});
+  if(!S.audio) audioOn();
+  wakeOn();
+  soundPill.classList.remove("on");
+  if(S.phase === "stage") toast("🔊 声音拉满 · 出不去了");
+}
+
+/* 第一下手势: 出声 + 回全屏 */
+function firstGesture(){
+  if(!S.soundDone && !S.quiet) soundOn();
+  if(S.phase === "stage" && !isFs()) fs();
+}
+document.addEventListener("pointerdown", firstGesture);
+document.addEventListener("keydown", firstGesture);
+soundPill.addEventListener("click", ()=>{
+  S.quiet = false;
+  soundOn();
+  if(!isFs()) fs();
+});
+
+/* 大门: 松手 0.9 秒后自动进 (点按钮 = 不等了) */
+function goInfect(){
+  if(S.phase !== "gate") return;
   gate.classList.add("off");
   infect.classList.add("on");
   infectRun();
+}
+startBtn.addEventListener("click", ()=>{
+  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
+  goInfect();
 });
+setTimeout(goInfect, 900);
 
 function infectRun(){
   const steps=[8,23,37,58,74,88,99];
@@ -450,8 +506,8 @@ function infectRun(){
 
 function enterStage(){
   S.phase="stage"; S.started=true;
-  v.muted=false; v.volume=1;
-  const p=v.play(); if(p&&p.catch) p.catch(function(){});
+  if(S.soundDone){ v.muted=false; v.volume=1; }
+  else if(!S.quiet) bootSound();   // 再试一次出声
   fs(); wakeOn();
   history.pushState({z:1},"");
   /* 退出按钮先落到具体坐标, 之后躲闪才有动画 */
@@ -459,7 +515,7 @@ function enterStage(){
   quitBtn.style.left=r.left+"px"; quitBtn.style.top=r.top+"px";
   quitBtn.style.right="auto"; quitBtn.style.bottom="auto";
   hudShow();
-  toast("🔊 声音拉满 · 全屏锁死 · 出不去了",2200);
+  toast(S.quiet ? "🔇 本机静音 · 点上面的药丸解禁" : "🔊 声音拉满 · 全屏锁死 · 出不去了",2200);
   titleTimer=setInterval(()=>{ if(S.phase==="stage") document.title=pick(TITLES); },CFG.titleEvery);
   bubbleTimer=setInterval(()=>{
     if(S.phase!=="stage") return;
