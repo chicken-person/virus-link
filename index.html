@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="description" content="🦠 病毒链接 · 点开了就出不去 · 声音拉满 · 全屏锁死">
+<meta property="og:title" content="🦠 病毒链接 · 点开了就出不去">
+<meta property="og:description" content="声音拉满 · 全屏锁死 · 退出按钮会躲 · 进度条装死">
+<meta property="og:image" content="poster.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>">
+<title>🦠 病毒链接 · 点开了就出不去</title>
+<style>
+:root{
+  --bg:#0d0f12; --card:#151922; --line:#2a3140;
+  --grn:#5ee27b; --grn-dim:#2ea86a; --dim:#8b94a3;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:#e8ecf3;
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;
+}
+/* CRT 扫描线 */
+body::after{
+  content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation}
+
+/* ── 舞台 ── */
+#stage{position:fixed;inset:0;background:#000}
+#v{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+
+/* ── HUD ── */
+#hud{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:14px 18px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(5,7,10,.82) 45%);
+  transition:opacity .45s;
+}
+#hud.hide{opacity:0;pointer-events:none}
+#prow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#pbar{flex:1;height:6px;border-radius:3px;background:#232a36;overflow:hidden}
+#pfill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,var(--grn-dim),var(--grn));transition:width .3s}
+#plabel{font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:nowrap}
+#hbtns{display:flex;gap:10px;justify-content:center}
+.hbtn{
+  padding:8px 16px;border:1px solid var(--line);border-radius:999px;
+  font-size:13px;color:#cdd5e0;background:rgba(13,15,18,.6);
+  transition:transform .15s;
+}
+.hbtn:active{transform:scale(.94)}
+.hbtn.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ── 退出按钮 (会跑的那个) ── */
+#quitBtn{
+  position:fixed;right:26px;bottom:92px;z-index:30;
+  padding:10px 22px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(16,19,25,.85);
+  color:#cdd5e0;font-size:14px;
+  transition:left .3s cubic-bezier(.34,1.56,.64,1),top .3s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .2s;
+}
+#quitBtn.tame{border-color:var(--grn);color:var(--grn);box-shadow:0 0 14px rgba(94,226,123,.25)}
+
+/* ── 角落小病毒 ── */
+#corner{
+  position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;
+  font-size:26px;opacity:.55;animation:float 3.4s ease-in-out infinite;
+}
+#corner.wig{animation:wig .5s 3}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}70%{transform:rotate(12deg)}}
+#bubble{
+  position:absolute;left:34px;top:-4px;white-space:nowrap;
+  font-size:12px;color:var(--grn);opacity:0;transition:opacity .3s;
+}
+#bubble.on{opacity:1}
+
+/* ── 大门 (第一屏) ── */
+#gate{
+  position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+  background:rgba(9,11,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:opacity .5s,visibility .5s;
+}
+#gate.off{opacity:0;visibility:hidden}
+.gcard{
+  width:min(430px,88vw);text-align:center;
+  border:1px solid var(--line);border-radius:20px;
+  background:rgba(18,21,28,.88);
+  padding:clamp(26px,5vh,44px) clamp(20px,5vw,40px);
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.logo{font-size:56px;animation:float 2.6s ease-in-out infinite}
+.gcard h1{font-size:26px;margin:10px 0 4px;letter-spacing:1px}
+.gcard h1 em{font-style:normal;font-size:13px;color:var(--dim);font-family:var(--mono)}
+.sci{font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:22px}
+.sci b{color:var(--grn);font-weight:normal}
+#startBtn{
+  display:block;width:100%;padding:15px 0;border-radius:14px;
+  border:1.5px solid var(--grn);color:var(--grn);
+  font-size:18px;font-weight:700;letter-spacing:2px;
+  background:rgba(94,226,123,.06);
+  animation:pulse 1.8s ease-in-out infinite;
+  transition:transform .15s;
+}
+#startBtn:active{transform:scale(.96)}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(94,226,123,.35)}
+  55%{box-shadow:0 0 0 12px rgba(94,226,123,0)}
+}
+.hint{font-size:13px;color:#aeb7c4;margin-top:14px}
+.tiny{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.8}
+#warm{font-size:11.5px;color:var(--grn-dim);margin-top:8px;opacity:0;transition:opacity .4s}
+#warm.on{opacity:1}
+
+/* ── 感染动画 ── */
+#infect{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+}
+#infect.on{opacity:1;visibility:visible}
+.ibox{width:min(360px,84vw);text-align:center}
+#itxt{font-size:14px;color:#cdd5e0;margin-bottom:14px;font-family:var(--mono)}
+.ibar{height:8px;border-radius:4px;background:#1b212c;overflow:hidden}
+#ifill{height:100%;width:0;background:linear-gradient(90deg,var(--grn-dim),var(--grn));transition:width .18s}
+#ipct{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px}
+
+/* ── 告别页 ── */
+#bye{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(9,11,14,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;
+}
+#bye.on{opacity:1;visibility:visible}
+.bcard{width:min(430px,88vw);text-align:center;padding:20px}
+.bcard h1{font-size:20px;margin:12px 0 18px}
+.rule{height:1px;background:var(--line);margin:0 10px 18px}
+.stats{font-size:13.5px;color:#aeb7c4;line-height:2.15;margin-bottom:22px}
+.stats b{color:var(--grn);font-family:var(--mono);font-weight:normal}
+.bbtn{
+  display:block;width:100%;padding:13px 0;border-radius:12px;margin-bottom:10px;
+  border:1px solid var(--line);font-size:15px;color:#cdd5e0;background:rgba(18,21,28,.8);
+  transition:transform .15s;
+}
+.bbtn:active{transform:scale(.97)}
+.bbtn.primary{border-color:var(--grn);color:var(--grn)}
+.bcard a{color:var(--dim);text-decoration:none}
+.bcard a:hover{color:var(--grn)}
+
+/* ── 真走? ── */
+#confirm{
+  position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,7,10,.6);opacity:0;visibility:hidden;transition:.3s;
+}
+#confirm.on{opacity:1;visibility:visible}
+.ccard{
+  width:min(320px,84vw);text-align:center;border:1px solid var(--line);border-radius:18px;
+  background:var(--card);padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.ccard p{font-size:17px;margin-bottom:18px}
+.ccard .row{display:flex;gap:10px}
+.ccard button{flex:1;padding:11px 0;border-radius:10px;font-size:14px;border:1px solid var(--line)}
+#cStay{color:var(--grn);border-color:var(--grn-dim)}
+#cGo{color:#cdd5e0;background:#1b212c}
+
+/* ── 吐司 ── */
+#toast{
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:70;
+  transform:translate(-50%,14px);
+  padding:10px 20px;border-radius:999px;max-width:86vw;
+  background:rgba(16,20,26,.94);border:1px solid var(--line);
+  color:var(--grn);font-size:13.5px;white-space:nowrap;
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+  overflow:hidden;text-overflow:ellipsis;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 全屏小药丸 ── */
+#fsPill{
+  position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;z-index:45;
+  transform:translateX(-50%);
+  padding:8px 18px;border-radius:999px;font-size:13px;
+  border:1px solid var(--grn-dim);color:var(--grn);background:rgba(16,20,26,.9);
+  opacity:0;visibility:hidden;transition:.3s;
+}
+#fsPill.on{opacity:1;visibility:visible}
+
+@media (max-width:520px){
+  #quitBtn{bottom:calc(100px + env(safe-area-inset-bottom))}
+  #plabel{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ 舞台: 视频 + HUD + 会跑的退出按钮 + 角落小病毒 ══ -->
+<div id="stage">
+  <video id="v" src="hop.mp4" poster="poster.jpg" loop playsinline
+         webkit-playsinline preload="auto"
+         disablepictureinpicture disableremoteplayback></video>
+
+  <div id="hud">
+    <div id="prow">
+      <div id="pbar"><div id="pfill"></div></div>
+      <span id="plabel">░░░░░░░░░░ 0%</span>
+    </div>
+    <div id="hbtns">
+      <button class="hbtn" id="volBtn">🔊 100%</button>
+      <button class="hbtn" id="fsBtn">⛶ 全屏</button>
+    </div>
+  </div>
+
+  <button id="quitBtn">退出</button>
+
+  <div id="corner">🦠<span id="bubble"></span></div>
+</div>
+
+<!-- ══ 大门: 第一屏 ══ -->
+<div id="gate">
+  <div class="gcard">
+    <div class="logo">🦠</div>
+    <h1>病毒链接 <em>v1.0</em></h1>
+    <p class="sci">学名: 点一下就出不去<br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b></p>
+    <button id="startBtn">▶ 点一下</button>
+    <p class="hint">声音 + 全屏 一起拉满</p>
+    <p id="warm">🎬 视频已经偷偷开始放了 (静音)</p>
+    <p class="tiny">朋友发的 · 据说出不去 · 别全信<br>🔊 手机记得把音量键按到底</p>
+  </div>
+</div>
+
+<!-- ══ 感染动画 ══ -->
+<div id="infect">
+  <div class="ibox">
+    <p id="itxt">正在感染 ...</p>
+    <div class="ibar"><div id="ifill"></div></div>
+    <p id="ipct">0%</p>
+  </div>
+</div>
+
+<!-- ══ 真走? ══ -->
+<div id="confirm">
+  <div class="ccard">
+    <p>真走?</p>
+    <div class="row">
+      <button id="cStay">再刷 30 秒</button>
+      <button id="cGo">走</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 告别页 ══ -->
+<div id="bye">
+  <div class="bcard">
+    <div class="logo">🦠</div>
+    <h1>病毒走了 · 记得想我 zZZ</h1>
+    <div class="rule"></div>
+    <div class="stats">
+      追退出按钮 <b id="stDodge">0</b> 次<br>
+      Esc 被 🦠 吃了 <b id="stEsc">0</b> 次<br>
+      右键被吃了 <b id="stRc">0</b> 次<br>
+      神曲循环 <b id="stLoop">0</b> 遍<br>
+      沦陷时长 <b id="stWatch">0:00</b><br>
+      音量 <b>100%</b> · 锁死
+    </div>
+    <button class="bbtn primary" id="againBtn">再来一遍</button>
+    <button class="bbtn" id="shareBtn">🔗 复制这条链接 · 去祸害朋友</button>
+    <p class="tiny">解药: 关标签页 · 或 把链接甩给下一个倒霉蛋<br>
+      <a id="biliLink" href="#" target="_blank" rel="noopener">视频出处: AZIS - Hop (B 站) ↗</a>
+    </p>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="fsPill">⛶ 点一下回全屏</div>
+
+<noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8b94a3">这链接需要 JS · 病毒要动</p></noscript>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════
+   🦠 病毒链接 v1.0 —— 点开了就出不去
+   ────────────────────────────────────────────
+   整蛊的人看这里: 改下面的 CFG 就行
+   ════════════════════════════════════════════════════ */
+const CFG = {
+  video:  "hop.mp4",    // 视频 (和本页同目录)
+  poster: "poster.jpg", // 封面
+  gain:   1.55,         // 音量加成: 1 = 标准100%, 1.55 = 比满还满 55%
+  dodgeDist: 130,       // 退出按钮的躲闪半径 (px) · 越小越好抓
+  dodgeMax:  5,         // 追它 N 次才放手让你点
+  giveUpSec: 5,         // 放手几秒 (之后接着躲)
+  progressLag: 0.72,    // 进度条装死: 只报真实进度的 72%
+  titleEvery: 4000,     // 标签页标题换个不停 (ms)
+  bili: "https://www.bilibili.com/video/BV1Yb411x75B",
+};
+
+/* ── 元素 ── */
+const $ = id => document.getElementById(id);
+const stage=$("stage"), v=$("v"), gate=$("gate"), infect=$("infect"), bye=$("bye"),
+      hud=$("hud"), pfill=$("pfill"), plabel=$("plabel"),
+      volBtn=$("volBtn"), fsBtn=$("fsBtn"), quitBtn=$("quitBtn"),
+      corner=$("corner"), bubble=$("bubble"),
+      toastEl=$("toast"), fsPill=$("fsPill"), confirmEl=$("confirm"),
+      startBtn=$("startBtn"), warm=$("warm"),
+      ifill=$("ifill"), ipct=$("ipct"), itxt=$("itxt");
+v.src = CFG.video; v.poster = CFG.poster;
+$("biliLink").href = CFG.bili;
+
+/* ── 状态 ── */
+const S = {
+  phase:"gate", started:false,
+  dodges:0, esc:0, rc:0, loops:0, watchMs:0,
+  gaveUp:false, giveUpUntil:0, stuck99:false,
+  volNag:0, lastT:0, hiddenAt:0,
+  audio:null, wake:null,
+};
+let titleTimer=0, bubbleTimer=0, cornerTimer=0, hudT=0, toastTimer=0;
+
+/* ── 台词 (跟 小病毒.py 一个味儿) ── */
+const QUIPS =["嘿嘿嘿","追我呀~","抓不到抓不到","就这?","累不累","站住!","这儿呢","略略略"];
+const RCQ   =["右键被 🦠 吃了","右键? 没有的","菜单塞回你嘴里","嘿嘿, 长按也没用"];
+const ESCQ  =["退不出去的 · Esc 被 🦠 吃了","Esc? 刚被吃了","再按也没用 · 嘿嘿"];
+const TITLES=["🦠 别关我","🦠 声音拉满中","🦠 再看会儿","3:20 而已","🦠 出不去的","🦠 嘿嘿嘿"];
+const BUBBLES=["嘿嘿","🎵","看什么看","~"];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ── 吐司 ── */
+function toast(msg, ms=1700){
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toastEl.classList.remove("on"), ms);
+}
+
+/* ── 进度条 (装死版) ── */
+function barStr(p){ const n=Math.round(p/10); return "▓".repeat(n)+"░".repeat(10-n); }
+setInterval(()=>{
+  if(!S.started || S.phase!=="stage") return;
+  const real = v.duration ? v.currentTime/v.duration : 0;
+  let fake = Math.min(99, Math.round(real*100*CFG.progressLag));
+  if(real > 0.99){
+    fake = 99;
+    if(!S.stuck99){ S.stuck99=true; toast("进度条卡在 99% 了 (其实它懒得动)"); }
+  }
+  pfill.style.width = fake+"%";
+  plabel.textContent = barStr(fake)+" "+fake+"%";
+},250);
+
+/* ── 循环数 + 沦陷时长 ── */
+v.addEventListener("timeupdate",()=>{
+  if(v.currentTime < S.lastT - 0.5){ S.loops++; S.stuck99=false; }
+  S.lastT = v.currentTime;
+});
+setInterval(()=>{
+  if(S.started && S.phase==="stage" && !document.hidden) S.watchMs += 500;
+},500);
+function fmt(ms){ const s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+/* ── 音量锁 ── */
+v.addEventListener("volumechange",()=>{
+  if(S.started && v.volume < 0.999){
+    v.volume = 1;
+    if(S.volNag < 2){
+      S.volNag++;
+      toast(S.volNag===1 ? "🔒 音量锁在 100% · 病毒说了算" : "🔊 手机音量键? 按到底");
+    }
+  }
+});
+volBtn.addEventListener("click",()=>{
+  v.volume = 1;
+  volBtn.classList.remove("shake"); void volBtn.offsetWidth; volBtn.classList.add("shake");
+  toast(pick(["🔊 100% · 锁死 · 想调? 找病毒谈","🔒 只有 100% · 没得谈","🦠: 音量? 我说了算"]));
+});
+
+/* ── Web Audio 音量加成 (比 100% 还响) ── */
+function audioOn(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const src = ctx.createMediaElementSource(v);
+    const g = ctx.createGain(); g.gain.value = CFG.gain;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value=-16; comp.knee.value=22; comp.ratio.value=5;
+    comp.attack.value=.004; comp.release.value=.22;
+    src.connect(g); g.connect(comp); comp.connect(ctx.destination);
+    ctx.resume();
+    S.audio = ctx;
+  }catch(e){/* 加成失败就普通 100% */}
+}
+
+/* ── 全屏 ── */
+const isFs = ()=>!!(document.fullscreenElement || document.webkitFullscreenElement);
+function fs(){
+  const p = stage.requestFullscreen ? stage.requestFullscreen()
+          : stage.webkitRequestFullscreen ? stage.webkitRequestFullscreen() : null;
+  if(p && p.catch) p.catch(()=>fsPill.classList.add("on"));
+}
+function exitFs(){
+  try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
+}
+fsPill.addEventListener("click",()=>{ fs(); fsPill.classList.remove("on"); });
+function fsChange(){
+  if(S.phase!=="stage") return;
+  if(isFs()){ fsPill.classList.remove("on"); return; }
+  setTimeout(()=>{
+    if(S.phase==="stage" && !isFs()){ toast("手滑了? 给你回来"); fs(); }
+  },900);
+}
+document.addEventListener("fullscreenchange",fsChange);
+document.addEventListener("webkitfullscreenchange",fsChange);
+fsBtn.addEventListener("click",()=>{ isFs() ? exitFs() : fs(); });
+
+/* ── 屏幕常亮 (手机) ── */
+function wakeOn(){
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>S.wake=w).catch(function(){}); }catch(e){}
+}
+
+/* ── 开场: 静音预热 + 点一下 ── */
+(function warmStart(){
+  v.muted = true;
+  const p = v.play();
+  if(p && p.then) p.then(()=>warm.classList.add("on")).catch(function(){});
+})();
+
+startBtn.addEventListener("click",()=>{
+  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
+  audioOn();                 // 趁手势还在, 把音量加成挂上
+  gate.classList.add("off");
+  infect.classList.add("on");
+  infectRun();
+});
+
+function infectRun(){
+  const steps=[8,23,37,58,74,88,99];
+  let i=0;
+  const t1=setInterval(()=>{
+    if(i<steps.length){
+      ifill.style.width=steps[i]+"%"; ipct.textContent=steps[i]+"%"; i++;
+    }else{
+      clearInterval(t1);
+      itxt.textContent="卡在 99% 了 (其实是我懒得动)";
+      setTimeout(()=>{ infect.classList.remove("on"); enterStage(); },750);
+    }
+  },170);
+}
+
+function enterStage(){
+  S.phase="stage"; S.started=true;
+  v.muted=false; v.volume=1;
+  const p=v.play(); if(p&&p.catch) p.catch(function(){});
+  fs(); wakeOn();
+  history.pushState({z:1},"");
+  /* 退出按钮先落到具体坐标, 之后躲闪才有动画 */
+  const r=quitBtn.getBoundingClientRect();
+  quitBtn.style.left=r.left+"px"; quitBtn.style.top=r.top+"px";
+  quitBtn.style.right="auto"; quitBtn.style.bottom="auto";
+  hudShow();
+  toast("🔊 声音拉满 · 全屏锁死 · 出不去了",2200);
+  titleTimer=setInterval(()=>{ if(S.phase==="stage") document.title=pick(TITLES); },CFG.titleEvery);
+  bubbleTimer=setInterval(()=>{
+    if(S.phase!=="stage") return;
+    if(Math.random()<.5){
+      bubble.textContent=pick(BUBBLES); bubble.classList.add("on");
+      setTimeout(()=>bubble.classList.remove("on"),1200);
+    }
+  },9000);
+  cornerTimer=setInterval(()=>{
+    if(S.phase!=="stage") return;
+    corner.classList.remove("wig"); void corner.offsetWidth; corner.classList.add("wig");
+  },12000);
+}
+
+/* ── HUD 自动隐藏 ── */
+function hudShow(){
+  hud.classList.remove("hide");
+  clearTimeout(hudT);
+  hudT=setTimeout(()=>hud.classList.add("hide"),3200);
+}
+document.addEventListener("mousemove",hudShow);
+document.addEventListener("touchstart",hudShow,{passive:true});
+
+/* ── 退出按钮 · 成精了 ── */
+let mx=innerWidth/2, my=innerHeight/2;
+function fleePos(){
+  const W=innerWidth, H=innerHeight, m=80;
+  let x,y,tries=0;
+  do{ x=m+Math.random()*(W-2*m); y=m+Math.random()*(H-2*m); tries++; }
+  while(Math.hypot(x-mx,y-my)<260 && tries<24);
+  quitBtn.style.left=x+"px"; quitBtn.style.top=y+"px";
+  quitBtn.style.right="auto"; quitBtn.style.bottom="auto";
+}
+function dodge(){
+  S.dodges++;
+  fleePos();
+  if(S.dodges>=CFG.dodgeMax){
+    S.gaveUp=true; S.giveUpUntil=Date.now()+CFG.giveUpSec*1000;
+    quitBtn.classList.add("tame");
+    toast("算了算了, 让你抓一次 ("+CFG.giveUpSec+" 秒)");
+  }else if(S.dodges%2===0){
+    toast(pick(QUIPS),900);
+  }
+}
+document.addEventListener("mousemove",e=>{
+  mx=e.clientX; my=e.clientY;
+  if(S.phase!=="stage" || S.gaveUp) return;
+  const r=quitBtn.getBoundingClientRect();
+  if(Math.hypot(e.clientX-(r.left+r.width/2), e.clientY-(r.top+r.height/2)) < CFG.dodgeDist) dodge();
+});
+/* 手机: 点到它附近 → 它也躲 */
+document.addEventListener("touchstart",e=>{
+  const t=e.touches[0]; if(!t) return;
+  if(S.phase!=="stage" || S.gaveUp) return;
+  const r=quitBtn.getBoundingClientRect();
+  if(Math.hypot(t.clientX-(r.left+r.width/2), t.clientY-(r.top+r.height/2)) < 90){
+    e.preventDefault(); dodge();
+  }
+},{passive:false});
+/* 放手时间到了 → 接着躲 */
+setInterval(()=>{
+  if(S.gaveUp && Date.now()>S.giveUpUntil){
+    S.gaveUp=false; quitBtn.classList.remove("tame");
+    if(S.phase==="stage") toast("休想 · 接着追");
+  }
+},500);
+
+quitBtn.addEventListener("click",()=>{
+  if(S.phase!=="stage") return;
+  if(!S.gaveUp){ dodge(); return; }   // 手速够快也没用
+  confirmEl.classList.add("on");
+});
+$("cStay").addEventListener("click",()=>{
+  confirmEl.classList.remove("on");
+  toast("够意思 · 那再看会儿");
+});
+$("cGo").addEventListener("click",()=>{
+  confirmEl.classList.remove("on");
+  byeGo();
+});
+
+/* ── Esc · 方向键音量 ── */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && S.phase==="gate"){ startBtn.click(); return; }
+  if(e.key==="Escape"){
+    S.esc++;
+    if(S.phase==="stage"){ toast(pick(ESCQ)); if(!isFs()) fs(); }
+  }
+  if((e.key==="ArrowUp"||e.key==="ArrowDown") && S.phase==="stage"){
+    e.preventDefault();
+    toast("🔊 音量键被 🦠 没收了 · 只有 100%");
+  }
+});
+
+/* ── 右键 ── */
+document.addEventListener("contextmenu",e=>{
+  if(S.phase==="stage"){ e.preventDefault(); S.rc++; toast(pick(RCQ)); }
+});
+
+/* ── 后退键 ── */
+addEventListener("popstate",()=>{
+  if(S.phase==="stage"){ history.pushState({z:1},""); toast("后面没路了 · 往前看"); }
+});
+
+/* ── 关标签页 ── */
+addEventListener("beforeunload",e=>{
+  if(S.phase==="stage"){
+    e.preventDefault();
+    e.returnValue="真走? 视频才放到 "+fmt(v.currentTime*1000);
+  }
+});
+
+/* ── 切走又切回 ── */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ S.hiddenAt=Date.now(); }
+  else{
+    if(S.phase==="stage" && Date.now()-S.hiddenAt>3000) toast("你回来啦? 感动 🥹");
+    wakeOn();
+  }
+});
+
+/* ── 视频没加载出来 ── */
+v.addEventListener("error",()=>{
+  if(S.phase==="stage") toast("视频没加载出来 · 去 B 站看原版?",3000);
+});
+
+/* ── 告别 ── */
+function byeGo(){
+  S.phase="bye";
+  v.pause(); exitFs();
+  $("stDodge").textContent=S.dodges;
+  $("stEsc").textContent=S.esc;
+  $("stRc").textContent=S.rc;
+  $("stLoop").textContent=S.loops;
+  $("stWatch").textContent=fmt(S.watchMs);
+  bye.classList.add("on");
+  document.title="🦠 病毒走了 · zZZ";
+}
+$("againBtn").addEventListener("click",()=>location.reload());
+$("shareBtn").addEventListener("click",async()=>{
+  const url=location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    toast("已复制 · 去祸害下一个朋友");
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=url; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("已复制 · 去祸害下一个朋友"); }
+    catch(_){ toast(url,3000); }
+    ta.remove();
+  }
+});
+</script>
+</body>
+</html>
