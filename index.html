@@ -231,11 +231,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   <div class="gcard">
     <div class="logo">🦠</div>
     <h1>病毒链接 <em>v1.0</em></h1>
-    <p class="sci">学名: 点一下就出不去<br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b></p>
+    <p class="sci">学名: 看完才放人<br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b></p>
     <button id="startBtn">▶ 不等了 · 直接进</button>
     <p class="hint">松手也会自动进 · 声音自动拉满</p>
     <p id="warm">🎬 视频已经偷偷开始放了</p>
-    <p class="tiny">朋友发的 · 据说出不去 · 别全信<br>🔊 手机记得把音量键按到底</p>
+    <p class="tiny">朋友发的 · 看完才放你走 · 真的<br>🔊 手机记得把音量键按到底</p>
   </div>
 </div>
 
@@ -251,7 +251,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <!-- ══ 真走? ══ -->
 <div id="confirm">
   <div class="ccard">
-    <p>真走?</p>
+    <p id="cTxt">真走?</p>
     <div class="row">
       <button id="cStay">再刷 30 秒</button>
       <button id="cGo">走</button>
@@ -263,7 +263,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <div id="bye">
   <div class="bcard">
     <div class="logo">🦠</div>
-    <h1>病毒走了 · 记得想我 zZZ</h1>
+    <h1 id="byeTitle">病毒走了 · 记得想我 zZZ</h1>
     <div class="rule"></div>
     <div class="stats">
       追退出按钮 <b id="stDodge">0</b> 次<br>
@@ -273,6 +273,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       沦陷时长 <b id="stWatch">0:00</b><br>
       音量 <b>100%</b> · 锁死
     </div>
+    <button class="bbtn" id="loopBtn" style="display:none">🔁 接着循环</button>
     <button class="bbtn primary" id="againBtn">再来一遍</button>
     <button class="bbtn" id="shareBtn">🔗 复制这条链接 · 去祸害朋友</button>
     <p class="tiny">解药: 关标签页 · 或 把链接甩给下一个倒霉蛋<br>
@@ -321,7 +322,7 @@ $("biliLink").href = CFG.bili;
 
 /* ── 状态 ── */
 const S = {
-  phase:"gate", started:false, quiet:false, soundDone:false,
+  phase:"gate", started:false, quiet:false, soundDone:false, ended:false, fake:0,
   dodges:0, esc:0, rc:0, loops:0, watchMs:0,
   gaveUp:false, giveUpUntil:0, stuck99:false,
   volNag:0, lastT:0, hiddenAt:0,
@@ -350,20 +351,36 @@ function barStr(p){ const n=Math.round(p/10); return "▓".repeat(n)+"░".repea
 setInterval(()=>{
   if(!S.started || S.phase!=="stage") return;
   const real = v.duration ? v.currentTime/v.duration : 0;
-  let fake = Math.min(99, Math.round(real*100*CFG.progressLag));
-  if(real > 0.99){
+  let fake = S.ended ? 100 : Math.min(99, Math.round(real*100*CFG.progressLag));
+  if(!S.ended && real > 0.99){
     fake = 99;
     if(!S.stuck99){ S.stuck99=true; toast("进度条卡在 99% 了 (其实它懒得动)"); }
   }
+  S.fake = fake;
   pfill.style.width = fake+"%";
   plabel.textContent = barStr(fake)+" "+fake+"%";
 },250);
 
 /* ── 循环数 + 沦陷时长 ── */
 v.addEventListener("timeupdate",()=>{
-  if(v.currentTime < S.lastT - 0.5){ S.loops++; S.stuck99=false; }
+  const near = S.lastT > (v.duration||1) - 1.5;
+  if(near && v.currentTime < S.lastT - 0.5){
+    S.loops++; S.stuck99=false;
+    if(!S.ended) onEnd();            // 第一遍看到头 = 放人
+  }
   S.lastT = v.currentTime;
 });
+/* ── 看到结束才放人 ── */
+v.addEventListener("ended",onEnd);
+function onEnd(){
+  if(S.ended) return;
+  S.ended = true;
+  quitBtn.textContent = "放我走 →";
+  quitBtn.classList.add("tame");
+  S.gaveUp = true; S.giveUpUntil = Infinity;   // 不再躲了
+  toast("进度条终于 100% 了 (它动了一下)");
+  setTimeout(()=>{ if(S.phase==="stage") byeGo("end"); }, 900);
+}
 setInterval(()=>{
   if(S.started && S.phase==="stage" && !document.hidden) S.watchMs += 500;
 },500);
@@ -585,7 +602,10 @@ setInterval(()=>{
 
 quitBtn.addEventListener("click",()=>{
   if(S.phase!=="stage") return;
+  if(S.ended){ byeGo("end"); return; }   // 看完了 · 不躲了
   if(!S.gaveUp){ dodge(); return; }   // 手速够快也没用
+  $("cTxt").textContent = "还没看完呢 · 才 "+S.fake+"% (3:20 神曲)";
+  $("cGo").textContent = "硬走";
   confirmEl.classList.add("on");
 });
 $("cStay").addEventListener("click",()=>{
@@ -594,7 +614,7 @@ $("cStay").addEventListener("click",()=>{
 });
 $("cGo").addEventListener("click",()=>{
   confirmEl.classList.remove("on");
-  byeGo();
+  byeGo(S.ended ? "end" : "quit");
 });
 
 /* ── Esc · 方向键音量 ── */
@@ -602,7 +622,10 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter" && S.phase==="gate"){ startBtn.click(); return; }
   if(e.key==="Escape"){
     S.esc++;
-    if(S.phase==="stage"){ toast(pick(ESCQ)); if(!isFs()) fs(); }
+    if(S.phase==="stage"){
+      if(S.ended){ toast("看完了 · Esc 这回放你"); byeGo("end"); return; }
+      toast(pick(ESCQ)); if(!isFs()) fs();
+    }
   }
   if((e.key==="ArrowUp"||e.key==="ArrowDown") && S.phase==="stage"){
     e.preventDefault();
@@ -622,9 +645,9 @@ addEventListener("popstate",()=>{
 
 /* ── 关标签页 ── */
 addEventListener("beforeunload",e=>{
-  if(S.phase==="stage"){
+  if(S.phase==="stage" && !S.ended){
     e.preventDefault();
-    e.returnValue="真走? 视频才放到 "+fmt(v.currentTime*1000);
+    e.returnValue="真走? 才看了 "+S.fake+"% · 3:20 神曲";
   }
 });
 
@@ -643,7 +666,7 @@ v.addEventListener("error",()=>{
 });
 
 /* ── 告别 ── */
-function byeGo(){
+function byeGo(reason){
   S.phase="bye";
   v.pause(); exitFs();
   $("stDodge").textContent=S.dodges;
@@ -651,9 +674,22 @@ function byeGo(){
   $("stRc").textContent=S.rc;
   $("stLoop").textContent=S.loops;
   $("stWatch").textContent=fmt(S.watchMs);
+  $("byeTitle").textContent = reason==="end"
+    ? "看完了 · 放你走 zZZ"
+    : "病毒走了 · 记得想我 zZZ";
+  $("loopBtn").style.display="";
   bye.classList.add("on");
   document.title="🦠 病毒走了 · zZZ";
 }
+$("loopBtn").addEventListener("click",()=>{
+  bye.classList.remove("on");
+  S.phase="stage"; S.ended=false; S.stuck99=false;
+  S.gaveUp=false; S.giveUpUntil=0;
+  quitBtn.textContent="退出"; quitBtn.classList.remove("tame");
+  v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(function(){});
+  fs();
+  toast("🔁 接着循环 · 这回不问你走不走");
+});
 $("againBtn").addEventListener("click",()=>location.reload());
 $("shareBtn").addEventListener("click",async()=>{
   const url=location.href;
