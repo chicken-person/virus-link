@@ -536,7 +536,13 @@ function audioOn(){
 }
 
 /* ── 手机控制包: 震动 / 语音 / 剪贴板投毒 / 系统通知 ── */
-function buzz(p){ if(!CFG.vibrate) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function buzz(p){
+  if(!CFG.vibrate) return;
+  try{
+    if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // 没点过屏幕先别震 (Chrome 会拦)
+    if(navigator.vibrate) navigator.vibrate(p);
+  }catch(e){}
+}
 
 let ttsVoice=null;
 function pickVoice(){
