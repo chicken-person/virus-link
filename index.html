@@ -531,7 +531,12 @@ function fs(){
   if(p && p.catch) p.catch(()=>fsPill.classList.add("on"));
 }
 function exitFs(){
-  try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
+  try{
+    const f = document.exitFullscreen || document.webkitExitFullscreen;
+    if(!f) return;
+    const p = f.call(document);
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
 }
 fsPill.addEventListener("click",()=>{ fs(); fsPill.classList.remove("on"); });
 function lockOrient(){
