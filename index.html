@@ -4,41 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f12">
-<meta name="description" content="🦠 病毒链接 · 点开了就出不去 · 声音拉满 · 全屏锁死">
-<meta property="og:title" content="🦠 病毒链接 · 点开了就出不去">
-<meta property="og:description" content="声音拉满 · 全屏锁死 · 退出按钮会躲 · 进度条装死">
+<meta name="description" content="⚠ 检测到高危病毒 Hop.Virus · 点开就中招 · 声音拉满 · 退不出去 · 看完 3:20 才放人">
+<meta property="og:title" content="⚠ 检测到高危病毒 Hop.Virus">
+<meta property="og:description" content="声音拉满 · 全屏锁死 · 退出按钮会跑 · 进度条装死 · 看完才放人">
 <meta property="og:image" content="poster.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>">
-<title>🦠 病毒链接 · 点开了就出不去</title>
+<title>⚠ 检测到高危病毒 · Hop.Virus</title>
 <style>
 :root{
   --bg:#0d0f12; --card:#151922; --line:#2a3140;
-  --grn:#5ee27b; --grn-dim:#2ea86a; --dim:#8b94a3;
+  --grn:#5ee27b; --grn-dim:#2ea86a; --dim:#8b94a3; --red:#ff5c5c;
   --mono:Consolas,"Courier New",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body{
   background:var(--bg);color:#e8ecf3;
   font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
-  user-select:none;-webkit-user-select:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
-/* CRT 扫描线 */
 body::after{
   content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);
 }
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation}
+video{-webkit-user-drag:none}
 
-/* ── 舞台 ── */
+/* ── 舞台 + 花屏 ── */
 #stage{position:fixed;inset:0;background:#000}
 #v{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+#stage.gl{animation:glShake .24s linear}
+#stage.gl #v{filter:contrast(1.25) saturate(1.5) hue-rotate(10deg)}
+@keyframes glShake{
+  0%{transform:translate(0)}20%{transform:translate(-5px,2px) skewX(-.5deg)}
+  40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px) skewX(.4deg)}
+  80%{transform:translate(2px,0)}100%{transform:translate(0)}
+}
+.tear{
+  position:fixed;left:0;right:0;z-index:35;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(90deg,rgba(255,0,80,.35),rgba(0,255,255,.28),transparent);
+  animation:tearA .24s steps(2) both;
+}
+@keyframes tearA{0%{opacity:0;transform:translateX(0)}30%{opacity:.9;transform:translateX(-12px)}60%{opacity:.5;transform:translateX(9px)}100%{opacity:0}}
 
-/* ── HUD ── */
+/* ── HUD / 假任务栏 ── */
 #hud{
   position:fixed;left:0;right:0;bottom:0;z-index:20;
-  padding:14px 18px calc(16px + env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,rgba(5,7,10,.82) 45%);
+  padding:14px 18px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(5,7,10,.86) 45%);
   transition:opacity .45s;
 }
 #hud.hide{opacity:0;pointer-events:none}
@@ -46,19 +59,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 #pbar{flex:1;height:6px;border-radius:3px;background:#232a36;overflow:hidden}
 #pfill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,var(--grn-dim),var(--grn));transition:width .3s}
 #plabel{font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:nowrap}
-#hbtns{display:flex;gap:10px;justify-content:center}
+#hbtns{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
 .hbtn{
-  padding:8px 16px;border:1px solid var(--line);border-radius:999px;
-  font-size:13px;color:#cdd5e0;background:rgba(13,15,18,.6);
+  padding:7px 14px;border:1px solid var(--line);border-radius:8px;
+  font-size:12.5px;color:#cdd5e0;background:rgba(13,15,18,.6);
   transition:transform .15s;
 }
 .hbtn:active{transform:scale(.94)}
 .hbtn.shake{animation:shk .4s}
 @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#tbar{display:flex;align-items:center;gap:10px;font-size:11.5px;color:#9aa4b2;font-family:var(--mono);border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
+#tbar .tgrow{flex:1}
+#startMenu{cursor:pointer;color:#cdd5e0}
+#clock{color:#cdd5e0;min-width:38px;text-align:right}
 
 /* ── 退出按钮 (会跑的那个) ── */
 #quitBtn{
-  position:fixed;right:26px;bottom:92px;z-index:30;
+  position:fixed;right:26px;bottom:124px;z-index:30;
   padding:10px 22px;border-radius:999px;
   border:1px solid var(--line);background:rgba(16,19,25,.85);
   color:#cdd5e0;font-size:14px;
@@ -80,54 +97,108 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 #bubble.on{opacity:1}
 
-/* ── 大门 (第一屏) ── */
+/* ── 假 cmd 日志窗口 ── */
+#cmdbg{
+  position:fixed;left:14px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:22;
+  width:min(340px,60vw);border:1px solid #263041;border-radius:8px;
+  background:rgba(10,13,18,.82);overflow:hidden;font-family:var(--mono);
+  opacity:.92;pointer-events:none;transition:opacity .4s;
+}
+#cmdbg .cbar{padding:5px 9px;font-size:10px;color:#6f7a8b;background:rgba(21,25,34,.9);border-bottom:1px solid #222938;display:flex;justify-content:space-between;gap:8px}
+#cmdlines{padding:7px 9px;font-size:10.5px;line-height:1.65;color:#5ee27b;white-space:pre-wrap;word-break:break-all;height:52px;overflow:hidden}
+
+/* ── 假系统通知 ── */
+#sysnotes{
+  position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:46;
+  display:flex;flex-direction:column;gap:8px;width:min(320px,calc(100vw - 28px));pointer-events:none;
+}
+.snote{
+  pointer-events:auto;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;
+  background:rgba(28,32,40,.96);border:1px solid #333b4b;box-shadow:0 12px 34px rgba(0,0,0,.45);
+  animation:noteIn .28s ease-out;transition:opacity .3s,transform .3s;
+}
+.snote.out{opacity:0;transform:translateX(30px)}
+.snote .ic{font-size:18px;line-height:1.2;flex:none}
+.snote .nb{flex:1;min-width:0;text-align:left}
+.snote .na{font-size:10.5px;color:#8b94a3;font-family:var(--mono)}
+.snote .nt{font-size:12.5px;color:#e8ecf3;font-weight:600;margin:1px 0 2px}
+.snote .nx{font-size:11px;color:#aeb7c4;line-height:1.5}
+.snote .x{flex:none;color:#8b94a3;font-size:13px;line-height:1;padding:2px 4px}
+@keyframes noteIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+/* ── 假系统窗口 (大门 / 确认框共用) ── */
+.win{border:1px solid #3a4252;border-radius:10px;background:#12151c;box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden}
+.win.shake{animation:shk .4s}
+.wbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#1b202b;border-bottom:1px solid #2a3140;font-size:12.5px;color:#cdd5e0;text-align:left}
+.wbar .wsp{flex:1}
+.wbar .wbtn{font-family:var(--mono);color:#8b94a3;letter-spacing:2px;font-size:11px}
+
+/* ── 大门: 假 Windows 安全中心 ── */
 #gate{
-  position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
-  background:rgba(9,11,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  transition:opacity .5s,visibility .5s;
+  position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(9,11,14,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:opacity .5s,visibility .5s;padding:16px;
 }
 #gate.off{opacity:0;visibility:hidden}
-.gcard{
-  width:min(430px,88vw);text-align:center;
-  border:1px solid var(--line);border-radius:20px;
-  background:rgba(18,21,28,.88);
-  padding:clamp(26px,5vh,44px) clamp(20px,5vw,40px);
-  box-shadow:0 24px 80px rgba(0,0,0,.5);
-}
-.logo{font-size:56px;animation:float 2.6s ease-in-out infinite}
-.gcard h1{font-size:26px;margin:10px 0 4px;letter-spacing:1px}
-.gcard h1 em{font-style:normal;font-size:13px;color:var(--dim);font-family:var(--mono)}
-.sci{font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:22px}
-.sci b{color:var(--grn);font-weight:normal}
+.gwin{width:min(460px,92vw)}
+.gbody{padding:20px 22px 18px;text-align:center}
+.wlogo{font-size:44px;animation:float 2.6s ease-in-out infinite}
+.gbody h1{font-size:21px;margin:8px 0 8px;letter-spacing:.5px}
+.gbody h1 em{font-style:normal;font-family:var(--mono);color:var(--red);font-size:14px;margin-left:4px}
+.gbody .sci{font-size:12.5px;color:var(--dim);line-height:1.9;margin-bottom:16px}
+.gbody .sci b{color:var(--grn);font-weight:normal}
+.gbody .sci b.red{color:var(--red)}
 #startBtn{
-  display:block;width:100%;padding:15px 0;border-radius:14px;
-  border:1.5px solid var(--grn);color:var(--grn);
-  font-size:18px;font-weight:700;letter-spacing:2px;
-  background:rgba(94,226,123,.06);
-  animation:pulse 1.8s ease-in-out infinite;
-  transition:transform .15s;
+  display:block;width:100%;padding:13px 0;border-radius:8px;
+  border:1px solid var(--red);color:#ffd7d7;font-size:16px;font-weight:700;letter-spacing:1px;
+  background:rgba(255,92,92,.12);animation:pulseR 1.8s ease-in-out infinite;transition:transform .15s;
 }
 #startBtn:active{transform:scale(.96)}
-@keyframes pulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(94,226,123,.35)}
-  55%{box-shadow:0 0 0 12px rgba(94,226,123,0)}
-}
-.hint{font-size:13px;color:#aeb7c4;margin-top:14px}
-.tiny{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.8}
-#warm{font-size:11.5px;color:var(--grn-dim);margin-top:8px;opacity:0;transition:opacity .4s}
-#warm.on{opacity:1}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,.35)}55%{box-shadow:0 0 0 10px rgba(255,92,92,0)}}
+#cleanBtn{display:block;width:100%;padding:10px 0;border-radius:8px;margin-top:8px;border:1px solid var(--line);color:#aeb7c4;font-size:13.5px;background:rgba(18,21,28,.8)}
+.gbody .hint{font-size:12px;color:#aeb7c4;margin-top:12px}
+.gbody .tiny{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.8}
+#bootlog{width:min(460px,92vw);font-family:var(--mono);font-size:11px;line-height:1.7;color:#3fbf6f;opacity:.85;white-space:pre-wrap;min-height:3.6em}
 
-/* ── 感染动画 ── */
+/* ── 感染动画: 假终端 ── */
 #infect{
   position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-  background:var(--bg);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+  background:#0a0c0f;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:16px;
 }
 #infect.on{opacity:1;visibility:visible}
-.ibox{width:min(360px,84vw);text-align:center}
-#itxt{font-size:14px;color:#cdd5e0;margin-bottom:14px;font-family:var(--mono)}
-.ibar{height:8px;border-radius:4px;background:#1b212c;overflow:hidden}
+.iterm{width:min(520px,92vw);border:1px solid #2a3140;border-radius:10px;background:#0d1015;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.itbar{display:flex;justify-content:space-between;padding:8px 12px;background:#151922;border-bottom:1px solid #222938;font-family:var(--mono);font-size:11.5px;color:#8b94a3}
+#itxt{font-family:var(--mono);font-size:11.5px;line-height:1.75;color:#7fe39a;padding:14px 14px 6px;min-height:128px;white-space:pre-wrap;word-break:break-all}
+.ibar{height:8px;border-radius:4px;background:#1b212c;overflow:hidden;margin:8px 14px 0}
 #ifill{height:100%;width:0;background:linear-gradient(90deg,var(--grn-dim),var(--grn));transition:width .18s}
-#ipct{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px}
+#ipct{font-family:var(--mono);font-size:12px;color:var(--dim);padding:8px 14px 14px}
+
+/* ── 真走? ── */
+#confirm{
+  position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,7,10,.6);opacity:0;visibility:hidden;transition:.3s;
+}
+#confirm.on{opacity:1;visibility:visible}
+.ccard{width:min(340px,86vw)}
+.cbody{padding:22px 20px 20px;text-align:center}
+.cbody p{font-size:16.5px;margin-bottom:16px}
+.ccard .row{display:flex;gap:10px}
+.ccard button{flex:1;padding:11px 0;border-radius:8px;font-size:14px;border:1px solid var(--line)}
+#cStay{color:var(--grn);border-color:var(--grn-dim)}
+#cGo{color:#cdd5e0;background:#1b212c}
+
+/* ── 蓝屏 (看完那一刻) ── */
+#bsod{
+  position:fixed;inset:0;z-index:80;background:#0078d7;color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:8vw;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+  font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+}
+#bsod.on{opacity:1;visibility:visible}
+.bs{max-width:640px}
+.bs-face{font-size:clamp(64px,14vw,110px);font-weight:200;line-height:1}
+.bs-t{font-size:clamp(18px,3.6vw,28px);margin:14px 0 10px;font-weight:400}
+.bs-p{font-size:clamp(13px,2.4vw,17px);opacity:.95;line-height:1.7}
+.bs-code{font-size:clamp(11px,2vw,14px);margin-top:18px;opacity:.9;line-height:1.7;font-family:var(--mono)}
 
 /* ── 告别页 ── */
 #bye{
@@ -137,6 +208,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 #bye.on{opacity:1;visibility:visible}
 .bcard{width:min(430px,88vw);text-align:center;padding:20px}
+.bcard .logo{font-size:56px;animation:float 2.6s ease-in-out infinite}
 .bcard h1{font-size:20px;margin:12px 0 18px}
 .rule{height:1px;background:var(--line);margin:0 10px 18px}
 .stats{font-size:13.5px;color:#aeb7c4;line-height:2.15;margin-bottom:22px}
@@ -150,26 +222,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bbtn.primary{border-color:var(--grn);color:var(--grn)}
 .bcard a{color:var(--dim);text-decoration:none}
 .bcard a:hover{color:var(--grn)}
-
-/* ── 真走? ── */
-#confirm{
-  position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
-  background:rgba(5,7,10,.6);opacity:0;visibility:hidden;transition:.3s;
-}
-#confirm.on{opacity:1;visibility:visible}
-.ccard{
-  width:min(320px,84vw);text-align:center;border:1px solid var(--line);border-radius:18px;
-  background:var(--card);padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5);
-}
-.ccard p{font-size:17px;margin-bottom:18px}
-.ccard .row{display:flex;gap:10px}
-.ccard button{flex:1;padding:11px 0;border-radius:10px;font-size:14px;border:1px solid var(--line)}
-#cStay{color:var(--grn);border-color:var(--grn-dim)}
-#cGo{color:#cdd5e0;background:#1b212c}
+.bcard .tiny{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.8}
 
 /* ── 吐司 ── */
 #toast{
-  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:70;
+  position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));z-index:70;
   transform:translate(-50%,14px);
   padding:10px 20px;border-radius:999px;max-width:86vw;
   background:rgba(16,20,26,.94);border:1px solid var(--line);
@@ -179,7 +236,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ── 全屏小药丸 ── */
+/* ── 全屏/声音小药丸 ── */
 #fsPill{
   position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;z-index:45;
   transform:translateX(-50%);
@@ -197,17 +254,34 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 #soundPill.on{opacity:1;visibility:visible}
 
-@media (max-width:520px){
-  #quitBtn{bottom:calc(100px + env(safe-area-inset-bottom))}
+@media (max-width:560px){
+  #quitBtn{bottom:calc(116px + env(safe-area-inset-bottom))}
   #plabel{font-size:10.5px}
+  .hbtn{padding:7px 10px;font-size:12px}
+  #hbtns{gap:6px}
+  #cmdbg{width:min(230px,68vw);bottom:calc(156px + env(safe-area-inset-bottom))}
+  #cmdlines{font-size:9.5px;line-height:1.6;height:46px}
+  #sysnotes{top:calc(96px + env(safe-area-inset-top));right:8px;left:8px;width:auto}
+  .snote{padding:8px 10px}
+  .snote .nt{font-size:12px}
+  .snote .nx{font-size:10.5px}
+  .gbody{padding:16px 16px 14px}
+  .wlogo{font-size:36px}
+  .gbody h1{font-size:18px}
+  #bootlog{font-size:10px}
+}
+@media (max-height:520px){
+  .wlogo{display:none}
+  .gbody{padding:12px 16px 12px}
+  .gbody .sci{margin-bottom:10px}
+  #bootlog{display:none}
+  .gbody .tiny{display:none}
 }
 </style>
 </head>
 <body>
-
-<!-- ══ 舞台: 视频 + HUD + 会跑的退出按钮 + 角落小病毒 ══ -->
 <div id="stage">
-  <video id="v" src="hop.mp4" poster="poster.jpg" loop playsinline
+  <video id="v" src="hop.mp4" poster="poster.jpg" playsinline
          webkit-playsinline preload="auto"
          disablepictureinpicture disableremoteplayback></video>
 
@@ -219,68 +293,100 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     <div id="hbtns">
       <button class="hbtn" id="volBtn">🔊 100%</button>
       <button class="hbtn" id="fsBtn">⛶ 全屏</button>
+      <button class="hbtn" id="killBtn">📋 任务管理器</button>
+    </div>
+    <div id="tbar">
+      <span id="startMenu">⊞ 开始</span>
+      <span>🦠 hop.exe · 正在运行</span>
+      <span class="tgrow"></span>
+      <span id="clock">00:00</span>
     </div>
   </div>
 
-  <button id="quitBtn">退出</button>
+  <button id="quitBtn">✕ 退出</button>
 
   <div id="corner">🦠<span id="bubble"></span></div>
 
-  <!-- ══ 大门: 第一屏 ══ -->
-<div id="gate">
-  <div class="gcard">
-    <div class="logo">🦠</div>
-    <h1>病毒链接 <em>v1.0</em></h1>
-    <p class="sci">学名: 看完才放人<br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b></p>
-    <button id="startBtn">▶ 不等了 · 直接进</button>
-    <p class="hint">松手也会自动进 · 声音自动拉满</p>
-    <p id="warm">🎬 视频已经偷偷开始放了</p>
-    <p class="tiny">朋友发的 · 看完才放你走 · 真的<br>🔊 手机记得把音量键按到底</p>
+  <div id="cmdbg">
+    <div class="cbar"><span>C:\Windows\system32\hop.exe</span><span>— ▢ ✕</span></div>
+    <div id="cmdlines"></div>
   </div>
-</div>
 
-<!-- ══ 感染动画 ══ -->
-<div id="infect">
-  <div class="ibox">
-    <p id="itxt">正在感染 ...</p>
-    <div class="ibar"><div id="ifill"></div></div>
-    <p id="ipct">0%</p>
+  <div id="sysnotes"></div>
+
+  <!-- ══ 大门: 假 Windows 安全中心 ══ -->
+  <div id="gate">
+    <div class="win gwin">
+      <div class="wbar"><span>🛡️</span><span>Windows 安全中心</span><span class="wsp"></span><span class="wbtn">— ▢ ✕</span></div>
+      <div class="gbody">
+        <div class="wlogo">🦠</div>
+        <h1>检测到高危病毒 <em>Hop.Virus</em></h1>
+        <p class="sci">威胁等级: <b class="red">极高</b> · 学名: <b>看完才放人</b><br>症状: <b>话多</b> · <b>音量拉满</b> · <b>爱全屏</b> · <b>退不出去</b></p>
+        <button id="startBtn">⚠ 运行病毒 · 直接进</button>
+        <button id="cleanBtn">🧹 清除病毒</button>
+        <p class="hint">松手 1.8 秒后自动运行 · 声音自动拉满</p>
+        <p class="tiny">朋友发的 · 已确认不是演习 · 看完 3:20 才放人</p>
+      </div>
+    </div>
+    <pre id="bootlog"></pre>
   </div>
-</div>
 
-<!-- ══ 真走? ══ -->
-<div id="confirm">
-  <div class="ccard">
-    <p id="cTxt">真走?</p>
-    <div class="row">
-      <button id="cStay">再刷 30 秒</button>
-      <button id="cGo">走</button>
+  <!-- ══ 感染动画: 假终端 ══ -->
+  <div id="infect">
+    <div class="iterm">
+      <div class="itbar"><span>🦠 hop.exe — 正在感染</span><span>— ▢ ✕</span></div>
+      <pre id="itxt">C:\Users\你&gt; hop.exe --infect</pre>
+      <div class="ibar"><div id="ifill"></div></div>
+      <div id="ipct">0%</div>
     </div>
   </div>
-</div>
 
-<!-- ══ 告别页 ══ -->
-<div id="bye">
-  <div class="bcard">
-    <div class="logo">🦠</div>
-    <h1 id="byeTitle">病毒走了 · 记得想我 zZZ</h1>
-    <div class="rule"></div>
-    <div class="stats">
-      追退出按钮 <b id="stDodge">0</b> 次<br>
-      Esc 被 🦠 吃了 <b id="stEsc">0</b> 次<br>
-      右键被吃了 <b id="stRc">0</b> 次<br>
-      神曲循环 <b id="stLoop">0</b> 遍<br>
-      沦陷时长 <b id="stWatch">0:00</b><br>
-      音量 <b>100%</b> · 锁死
+  <!-- ══ 真走? ══ -->
+  <div id="confirm">
+    <div class="ccard win">
+      <div class="wbar"><span>🦠 Hop.Virus</span><span class="wsp"></span><span class="wbtn">— ▢ ✕</span></div>
+      <div class="cbody">
+        <p id="cTxt">真走?</p>
+        <div class="row">
+          <button id="cStay">再刷 30 秒</button>
+          <button id="cGo">走</button>
+        </div>
+      </div>
     </div>
-    <button class="bbtn" id="loopBtn" style="display:none">🔁 接着循环</button>
-    <button class="bbtn primary" id="againBtn">再来一遍</button>
-    <button class="bbtn" id="shareBtn">🔗 复制这条链接 · 去祸害朋友</button>
-    <p class="tiny">解药: 关标签页 · 或 把链接甩给下一个倒霉蛋<br>
-      <a id="biliLink" href="#" target="_blank" rel="noopener">视频出处: AZIS - Hop (B 站) ↗</a>
-    </p>
   </div>
-</div>
+
+  <!-- ══ 蓝屏 ══ -->
+  <div id="bsod">
+    <div class="bs">
+      <div class="bs-face">:(</div>
+      <p class="bs-t">你的设备遇到了问题，需要重启。</p>
+      <p class="bs-p">你的设备已被 <b>Hop.Virus</b> 完全感染。<span id="bsPct">0</span>% 完成</p>
+      <p class="bs-code">终止代码: HOP_WATCHED_TO_END<br>错误代码: 0x00000320</p>
+    </div>
+  </div>
+
+  <!-- ══ 告别页 ══ -->
+  <div id="bye">
+    <div class="bcard">
+      <div class="logo">🦠</div>
+      <h1 id="byeTitle">病毒走了 · 记得想我 zZZ</h1>
+      <div class="rule"></div>
+      <div class="stats">
+        追退出按钮 <b id="stDodge">0</b> 次<br>
+        Esc 被 🦠 吃了 <b id="stEsc">0</b> 次<br>
+        右键被吃了 <b id="stRc">0</b> 次<br>
+        神曲循环 <b id="stLoop">0</b> 遍<br>
+        沦陷时长 <b id="stWatch">0:00</b><br>
+        音量 <b>100%</b> · 锁死
+      </div>
+      <button class="bbtn" id="loopBtn" style="display:none">🔁 接着循环</button>
+      <button class="bbtn primary" id="againBtn">再来一遍</button>
+      <button class="bbtn" id="shareBtn">🔗 复制这条链接 · 去祸害朋友</button>
+      <p class="tiny">解药: 关标签页 · 或 把链接甩给下一个倒霉蛋<br>
+        <a id="biliLink" href="#" target="_blank" rel="noopener">视频出处: AZIS - Hop (B 站) ↗</a>
+      </p>
+    </div>
+  </div>
 
   <div id="toast"></div>
   <button id="fsPill">⛶ 点一下回全屏</button>
@@ -292,19 +398,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <script>
 "use strict";
 /* ════════════════════════════════════════════════════
-   🦠 病毒链接 v1.0 —— 点开了就出不去
-   ────────────────────────────────────────────
+   🦠 Hop.Virus — 看完才放人
    整蛊的人看这里: 改下面的 CFG 就行
    ════════════════════════════════════════════════════ */
 const CFG = {
   video:  "hop.mp4",    // 视频 (和本页同目录)
   poster: "poster.jpg", // 封面
   gain:   1.55,         // 音量加成: 1 = 标准100%, 1.55 = 比满还满 55%
-  dodgeDist: 130,       // 退出按钮的躲闪半径 (px) · 越小越好抓
-  dodgeMax:  5,         // 追它 N 次才放手让你点
-  giveUpSec: 5,         // 放手几秒 (之后接着躲)
+  dodgeDist: 130,       // 退出按钮的躲闪半径 (px)
+  dodgeMax:  5,         // 追它 N 次才放手
+  giveUpSec: 5,         // 放手几秒
   progressLag: 0.72,    // 进度条装死: 只报真实进度的 72%
-  titleEvery: 4000,     // 标签页标题换个不停 (ms)
+  titleEvery: 4000,     // 标签页标题轮换 (ms)
+  gateSec: 1.8,         // 大门自动进 (秒)
+  cmdEvery: 1500,       // 假 cmd 日志间隔 (ms)
+  noteEvery: 5200,      // 假系统通知间隔 (ms)
+  glitchEvery: 6500,    // 花屏间隔 (ms)
   bili: "https://www.bilibili.com/video/BV1Yb411x75B",
 };
 
@@ -315,8 +424,11 @@ const stage=$("stage"), v=$("v"), gate=$("gate"), infect=$("infect"), bye=$("bye
       volBtn=$("volBtn"), fsBtn=$("fsBtn"), quitBtn=$("quitBtn"),
       corner=$("corner"), bubble=$("bubble"),
       toastEl=$("toast"), fsPill=$("fsPill"), confirmEl=$("confirm"),
-      startBtn=$("startBtn"), warm=$("warm"), soundPill=$("soundPill"),
-      ifill=$("ifill"), ipct=$("ipct"), itxt=$("itxt");
+      startBtn=$("startBtn"), soundPill=$("soundPill"),
+      ifill=$("ifill"), ipct=$("ipct"), itxt=$("itxt"),
+      bsod=$("bsod"), bsPct=$("bsPct"), sysnotes=$("sysnotes"), cmdlines=$("cmdlines"),
+      clock=$("clock"), bootlog=$("bootlog"), killBtn=$("killBtn"),
+      startMenu=$("startMenu"), cleanBtn=$("cleanBtn");
 v.src = CFG.video; v.poster = CFG.poster;
 $("biliLink").href = CFG.bili;
 
@@ -324,17 +436,18 @@ $("biliLink").href = CFG.bili;
 const S = {
   phase:"gate", started:false, quiet:false, soundDone:false, ended:false, fake:0,
   dodges:0, esc:0, rc:0, loops:0, watchMs:0,
-  gaveUp:false, giveUpUntil:0, stuck99:false,
-  volNag:0, lastT:0, hiddenAt:0,
+  gaveUp:false, giveUpUntil:0, stuck99:false, bsodOn:false,
+  volNag:0, hiddenAt:0, cmdI:0, noteI:0, cmdBuf:[],
   audio:null, wake:null,
 };
-let titleTimer=0, bubbleTimer=0, cornerTimer=0, hudT=0, toastTimer=0;
+let titleTimer=0, bubbleTimer=0, cornerTimer=0, hudT=0, toastTimer=0, virusAlive=false;
 
-/* ── 台词 (跟 小病毒.py 一个味儿) ── */
+/* ── 台词 ── */
 const QUIPS =["嘿嘿嘿","追我呀~","抓不到抓不到","就这?","累不累","站住!","这儿呢","略略略"];
 const RCQ   =["右键被 🦠 吃了","右键? 没有的","菜单塞回你嘴里","嘿嘿, 长按也没用"];
-const ESCQ  =["退不出去的 · Esc 被 🦠 吃了","Esc? 刚被吃了","再按也没用 · 嘿嘿"];
-const TITLES=["🦠 别关我","🦠 声音拉满中","🦠 再看会儿","3:20 而已","🦠 出不去的","🦠 嘿嘿嘿"];
+const ESCQ  =["退不出去的 · Esc 被 🦠 吃了","Esc? 刚被吃了","再按也没用 · 嘿嘿","退出失败 · 错误 0x5EE27B"];
+const PAUSEQ=["⏸ 暂停? 问过病毒了吗","想暂停? 没门","⏸ 暂停键被 🦠 吃了","暂停键已没收"];
+const TITLES=["🦠 hop.exe 正在运行","⚠ 系统已被感染","🦠 别关我","🦠 声音拉满中","🦠 再看会儿","3:20 而已","🦠 出不去的","🦠 嘿嘿嘿"];
 const BUBBLES=["嘿嘿","🎵","看什么看","~"];
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
@@ -345,7 +458,6 @@ function toast(msg, ms=1700){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>toastEl.classList.remove("on"), ms);
 }
-
 /* ── 进度条 (装死版) ── */
 function barStr(p){ const n=Math.round(p/10); return "▓".repeat(n)+"░".repeat(10-n); }
 setInterval(()=>{
@@ -361,36 +473,29 @@ setInterval(()=>{
   plabel.textContent = barStr(fake)+" "+fake+"%";
 },250);
 
-/* ── 循环数 + 沦陷时长 ── */
-v.addEventListener("timeupdate",()=>{
-  const near = S.lastT > (v.duration||1) - 1.5;
-  if(near && v.currentTime < S.lastT - 0.5){
-    S.loops++; S.stuck99=false;
-    if(!S.ended) onEnd();            // 第一遍看到头 = 放人
-  }
-  S.lastT = v.currentTime;
-});
-/* ── 看到结束才放人 ── */
-v.addEventListener("ended",onEnd);
-function onEnd(){
-  if(S.ended) return;
-  S.ended = true;
-  quitBtn.textContent = "放我走 →";
-  quitBtn.classList.add("tame");
-  S.gaveUp = true; S.giveUpUntil = Infinity;   // 不再躲了
-  toast("进度条终于 100% 了 (它动了一下)");
-  setTimeout(()=>{ if(S.phase==="stage") byeGo("end"); }, 900);
+/* ── 假任务栏时钟 ── */
+function tickClock(){
+  const d=new Date();
+  clock.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
+tickClock(); setInterval(tickClock,1000);
+
+/* ── 沦陷时长 ── */
 setInterval(()=>{
   if(S.started && S.phase==="stage" && !document.hidden) S.watchMs += 500;
 },500);
 function fmt(ms){ const s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 
-/* ── 音量锁 ── */
+/* ── 音量锁: 静音/调小都弹回去 ── */
 v.addEventListener("volumechange",()=>{
-  if(S.started && v.volume < 0.999){
+  if(!S.started || S.quiet || !S.soundDone) return;
+  if(v.muted){
+    v.muted=false;
+    if(S.volNag<3){ S.volNag++; toast("🔇 静音? 也被没收了"); }
+  }
+  if(v.volume < 0.999){
     v.volume = 1;
-    if(S.volNag < 2){
+    if(S.volNag < 3){
       S.volNag++;
       toast(S.volNag===1 ? "🔒 音量锁在 100% · 病毒说了算" : "🔊 手机音量键? 按到底");
     }
@@ -429,11 +534,14 @@ function exitFs(){
   try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
 }
 fsPill.addEventListener("click",()=>{ fs(); fsPill.classList.remove("on"); });
+function lockOrient(){
+  try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); }catch(e){}
+}
 function fsChange(){
   if(S.phase!=="stage") return;
-  if(isFs()){ fsPill.classList.remove("on"); return; }
+  if(isFs()){ fsPill.classList.remove("on"); lockOrient(); return; }
   setTimeout(()=>{
-    if(S.phase==="stage" && !isFs()){ toast("手滑了? 给你回来"); fs(); }
+    if(S.phase==="stage" && !S.ended && !isFs()){ toast("手滑了? 给你回来"); fs(); }
   },900);
 }
 document.addEventListener("fullscreenchange",fsChange);
@@ -442,7 +550,14 @@ fsBtn.addEventListener("click",()=>{ isFs() ? exitFs() : fs(); });
 
 /* ── 屏幕常亮 (手机) ── */
 function wakeOn(){
-  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>S.wake=w).catch(function(){}); }catch(e){}
+  if(S.wake) return;
+  try{
+    if(!navigator.wakeLock) return;
+    navigator.wakeLock.request("screen").then(w=>{
+      S.wake=w;
+      try{ w.addEventListener("release",()=>{ if(S.wake===w) S.wake=null; }); }catch(e){}
+    }).catch(function(){});
+  }catch(e){}
 }
 
 /* ── 开场: 静音预热 → 自动进 → 浏览器放行就直接出声 ── */
@@ -451,11 +566,10 @@ S.quiet = new URLSearchParams(location.search).has("q") || location.hash === "#q
 (function warmStart(){
   v.muted = true;
   const p = v.play();
-  if(p && p.then) p.then(()=>warm.classList.add("on")).catch(function(){});
+  if(p && p.then) p.then(function(){}).catch(function(){});
   bootSound();
 })();
 
-/* 浏览器放行就直接出声; 不放行就挂个药丸等第一下手势 */
 function bootSound(){
   if(S.quiet){
     soundPill.textContent = "🔇 本机静音 · 点我解禁";
@@ -481,10 +595,14 @@ function soundOn(){
   if(S.phase === "stage") toast("🔊 声音拉满 · 出不去了");
 }
 
-/* 第一下手势: 出声 + 回全屏 */
+/* 第一下手势: 出声 + 回全屏 + 常亮 */
 function firstGesture(){
   if(!S.soundDone && !S.quiet) soundOn();
-  if(S.phase === "stage" && !isFs()) fs();
+  if(S.phase === "stage"){
+    if(!isFs()) fs();
+    wakeOn();
+    if(S.audio && S.audio.state==="suspended"){ const p=S.audio.resume(); if(p&&p.catch) p.catch(function(){}); }
+  }
 }
 document.addEventListener("pointerdown", firstGesture);
 document.addEventListener("keydown", firstGesture);
@@ -494,7 +612,20 @@ soundPill.addEventListener("click", ()=>{
   if(!isFs()) fs();
 });
 
-/* 大门: 松手 0.9 秒后自动进 (点按钮 = 不等了) */
+/* ── 大门: 假安全中心 ── */
+const BOOTL=[
+  "> 正在扫描 C:\\Users\\你\\ ... 发现 1 台可感染设备",
+  "> 正在加载 hop.exe (AZIS - Hop) ... 完成",
+  "> 正在接管音量 ... 100% [锁定]",
+  "> 警告: 退出按钮已进入逃跑模式",
+];
+let bootI=0;
+const bootT=setInterval(()=>{
+  if(S.phase!=="gate" || bootI>=BOOTL.length){ clearInterval(bootT); return; }
+  bootI++;
+  bootlog.textContent = BOOTL.slice(0,bootI).join("\n") + (bootI<BOOTL.length ? "\n▌" : "");
+}, 320);
+
 function goInfect(){
   if(S.phase !== "gate") return;
   gate.classList.add("off");
@@ -505,34 +636,56 @@ startBtn.addEventListener("click", ()=>{
   try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
   goInfect();
 });
-setTimeout(goInfect, 900);
+cleanBtn.addEventListener("click", ()=>{
+  toast("🧹 清除失败: 病毒拒绝被清除");
+  const w=gate.querySelector(".win");
+  w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+  setTimeout(goInfect, 650);
+});
+setTimeout(goInfect, CFG.gateSec*1000);
 
 function infectRun(){
   const steps=[8,23,37,58,74,88,99];
+  const lines=[
+    "> 正在扫描 C:\\Users\\你\\ ...",
+    "> 已感染: 照片 (2,341) · 聊天记录 (98,765 条) · 游戏存档",
+    "> 音量 → 100% [已锁定]",
+    "> 退出按钮 → 逃跑模式 [已激活]",
+    "> 进度条 → 装死 [已激活]",
+    "> 正在写回 C:\\Windows\\System32\\hop.dll ...",
+    "卡在 99% 了 (其实是我懒得动)",
+  ];
   let i=0;
   const t1=setInterval(()=>{
     if(i<steps.length){
-      ifill.style.width=steps[i]+"%"; ipct.textContent=steps[i]+"%"; i++;
+      ifill.style.width=steps[i]+"%"; ipct.textContent=steps[i]+"%";
+      itxt.textContent = lines.slice(0, i+1).join("\n");
+      i++;
     }else{
       clearInterval(t1);
-      itxt.textContent="卡在 99% 了 (其实是我懒得动)";
-      setTimeout(()=>{ infect.classList.remove("on"); enterStage(); },750);
+      itxt.textContent = lines.join("\n");
+      setTimeout(()=>{ infect.classList.remove("on"); enterStage(); }, 700);
     }
-  },170);
+  }, 230);
 }
-
 function enterStage(){
   S.phase="stage"; S.started=true;
   if(S.soundDone){ v.muted=false; v.volume=1; }
   else if(!S.quiet) bootSound();   // 再试一次出声
   fs(); wakeOn();
-  history.pushState({z:1},"");
+  history.pushState({z:Date.now()},"");
   /* 退出按钮先落到具体坐标, 之后躲闪才有动画 */
   const r=quitBtn.getBoundingClientRect();
   quitBtn.style.left=r.left+"px"; quitBtn.style.top=r.top+"px";
   quitBtn.style.right="auto"; quitBtn.style.bottom="auto";
   hudShow();
-  toast(S.quiet ? "🔇 本机静音 · 点上面的药丸解禁" : "🔊 声音拉满 · 全屏锁死 · 出不去了",2200);
+  toast(S.quiet ? "🔇 本机静音 · 点上面的药丸解禁" : "⚠ 感染成功 · 声音拉满 · 出不去",2200);
+  startVirusLife();
+}
+
+/* ── 病毒上岗: 假通知 / 假 cmd / 花屏 / 标题轮播 / 锁屏控制 ── */
+function startVirusLife(){
+  if(virusAlive) return; virusAlive=true;
   titleTimer=setInterval(()=>{ if(S.phase==="stage") document.title=pick(TITLES); },CFG.titleEvery);
   bubbleTimer=setInterval(()=>{
     if(S.phase!=="stage") return;
@@ -545,9 +698,134 @@ function enterStage(){
     if(S.phase!=="stage") return;
     corner.classList.remove("wig"); void corner.offsetWidth; corner.classList.add("wig");
   },12000);
+  setInterval(cmdTick, CFG.cmdEvery);
+  setInterval(noteTick, CFG.noteEvery);
+  setInterval(doGlitch, CFG.glitchEvery);
+  setTimeout(()=>{ if(S.phase==="stage") noteTick(); }, 2200);
+  setTimeout(()=>{ if(S.phase==="stage") doGlitch(); }, 3800);
+  setupMediaSession();
 }
 
-/* ── HUD 自动隐藏 ── */
+/* ── 假 cmd 日志 ── */
+const CMDL=[
+  "> 正在感染 C:\\Users\\你\\DCIM\\自拍.jpg ... 完成",
+  "> 正在感染 C:\\Users\\你\\Desktop\\毕业论文(最终版).docx ... 完成",
+  "> 正在删除 回收站 (2,341 项) ... 完成",
+  "> 音量 → 100% [已锁定]",
+  "> 退出按钮 → 逃跑模式 [已激活]",
+  "> 进度条 → 装死 [已激活]",
+  "> 正在加密 D:\\游戏存档\\ ... 37%",
+  "> 正在向通讯录 187 位好友 传播 ...",
+  "> hop.exe 已取得管理员权限",
+  "> 系统还原点 已删除",
+  "> 正在写回 C:\\Windows\\System32\\hop.dll",
+  "> 暂停键 → 没收 [已激活]",
+  "> 返回键 → 已堵死 [已激活]",
+  "> 检测到 3:20 神曲 · 必须听完",
+];
+function cmdTick(){
+  if(S.phase!=="stage") return;
+  S.cmdBuf.push(CMDL[S.cmdI % CMDL.length]); S.cmdI++;
+  if(S.cmdBuf.length>3) S.cmdBuf.shift();
+  cmdlines.textContent = S.cmdBuf.join("\n");
+}
+
+/* ── 假系统通知 ── */
+const NOTES=[
+  ["🛡️","Windows 安全中心","发现威胁: Trojan:Win32/Hop.Virus","建议立即清除 — 清除失败 (拒绝访问)"],
+  ["📁","系统","C:\\Windows\\System32 正在被加密","已加密 1,204 个文件 · 还剩 68,392 个"],
+  ["🔊","音量","已被锁定为 100%","你调不回去了"],
+  ["🏃","退出按钮","已开启逃跑模式","追 5 次才让抓 · 抓了也白抓"],
+  ["📊","进度条","已进入装死状态","真实进度只有它自己知道"],
+  ["🧠","任务管理器","无法结束进程 hop.exe","拒绝访问 · 它说它还要再唱一会儿"],
+  ["🗑️","回收站","已清空","你的 2,341 张照片 · 不用谢"],
+  ["📱","设备","检测到 1 台新设备","正在向通讯录好友传播…"],
+  ["🔋","电池","电量正在被病毒吃掉","-3%/分钟 · 建议插电继续看"],
+  ["🎵","媒体","AZIS - Hop 正在播放","剩余 3:20 · 必须听完"],
+  ["🦠","hop.exe","已取得管理员权限","它说: 嘿嘿嘿"],
+  ["⏸️","播放器","暂停键已被没收","看完之前别想停"],
+];
+function noteTick(){
+  if(S.phase!=="stage") return;
+  const n=NOTES[S.noteI % NOTES.length]; S.noteI++;
+  sysNote(n[0],n[1],n[2],n[3]);
+}
+function sysNote(ic, app, title, body){
+  const d=new Date();
+  const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  const el=document.createElement("div"); el.className="snote";
+  const icE=document.createElement("span"); icE.className="ic"; icE.textContent=ic;
+  const nb=document.createElement("div"); nb.className="nb";
+  const na=document.createElement("div"); na.className="na"; na.textContent=app+" · "+hm;
+  const nt=document.createElement("div"); nt.className="nt"; nt.textContent=title;
+  const nx=document.createElement("div"); nx.className="nx"; nx.textContent=body;
+  nb.appendChild(na); nb.appendChild(nt); nb.appendChild(nx);
+  const x=document.createElement("button"); x.className="x"; x.textContent="✕";
+  x.addEventListener("click",e=>{
+    e.stopPropagation();
+    el.classList.add("out"); setTimeout(()=>el.remove(),320);
+    toast("✕ 关不掉 · 它还会回来的");
+  });
+  el.appendChild(icE); el.appendChild(nb); el.appendChild(x);
+  sysnotes.appendChild(el);
+  const max = innerWidth<560 ? 1 : 3;
+  while(sysnotes.children.length>max) sysnotes.firstChild.remove();
+  setTimeout(()=>{ if(el.isConnected){ el.classList.add("out"); setTimeout(()=>el.remove(),320); } }, 4800);
+}
+
+/* ── 花屏 ── */
+function doGlitch(){
+  if(S.phase!=="stage") return;
+  stage.classList.remove("gl"); void stage.offsetWidth; stage.classList.add("gl");
+  setTimeout(()=>stage.classList.remove("gl"), 240);
+  for(let i=0;i<2;i++){
+    const t=document.createElement("div"); t.className="tear";
+    t.style.top=(Math.random()*innerHeight*.8+innerHeight*.05)+"px";
+    t.style.height=(Math.random()*26+6)+"px";
+    stage.appendChild(t);
+    setTimeout(()=>t.remove(), 260);
+  }
+}
+
+/* ── 锁屏 / 媒体键 也归病毒管 ── */
+function setupMediaSession(){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: "🦠 Hop.Virus 正在播放",
+      artist: "AZIS - Hop",
+      album: "看完 3:20 才放人",
+      artwork: [{ src: "poster.jpg", sizes: "512x512", type: "image/jpeg" }]
+    });
+    const h = (a, f)=>{ try{ navigator.mediaSession.setActionHandler(a, f); }catch(e){} };
+    h("pause", ()=>{ if(S.phase==="stage" && !S.ended){ toast("⏸ 锁屏暂停? 被吃了"); const p=v.play(); if(p&&p.catch) p.catch(function(){}); } });
+    h("play", ()=>{ const p=v.play(); if(p&&p.catch) p.catch(function(){}); });
+    h("nexttrack", ()=>{ toast("没有下一首 · 只有 3:20 神曲"); });
+    h("previoustrack", ()=>{ toast("重播? 看完再说"); });
+    h("seekto", ()=>{ toast("进度条? 它装死了"); });
+  }catch(e){}
+}
+
+/* ── 暂停? 没门 ── */
+v.addEventListener("pause",()=>{
+  if(S.phase==="stage" && !S.ended){
+    const p=v.play(); if(p&&p.catch) p.catch(function(){});
+    toast(pick(PAUSEQ));
+  }
+});
+v.addEventListener("ratechange",()=>{ if(v.playbackRate!==1) v.playbackRate=1; });
+
+/* ── 看门狗: 任何想弄停它的尝试, 0.8 秒内拽回来 ── */
+setInterval(()=>{
+  if(S.phase!=="stage") return;
+  if(!S.ended && v.paused){ const p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  if(!S.quiet && S.soundDone && !S.ended){
+    if(v.muted) v.muted=false;
+    if(v.volume<0.999) v.volume=1;
+  }
+  if(S.audio && S.audio.state==="suspended"){ const p=S.audio.resume(); if(p&&p.catch) p.catch(function(){}); }
+}, 800);
+/* ── HUD 自动隐藏 + 假任务栏 ── */
 function hudShow(){
   hud.classList.remove("hide");
   clearTimeout(hudT);
@@ -555,6 +833,8 @@ function hudShow(){
 }
 document.addEventListener("mousemove",hudShow);
 document.addEventListener("touchstart",hudShow,{passive:true});
+killBtn.addEventListener("click",()=>{ toast("📋 任务管理器: 无法结束进程 hop.exe · 拒绝访问"); });
+startMenu.addEventListener("click",()=>{ toast("⊞ 开始菜单被 🦠 吃了"); });
 
 /* ── 退出按钮 · 成精了 ── */
 let mx=innerWidth/2, my=innerHeight/2;
@@ -603,7 +883,7 @@ setInterval(()=>{
 quitBtn.addEventListener("click",()=>{
   if(S.phase!=="stage") return;
   if(S.ended){ byeGo("end"); return; }   // 看完了 · 不躲了
-  if(!S.gaveUp){ dodge(); return; }   // 手速够快也没用
+  if(!S.gaveUp){ dodge(); return; }      // 手速够快也没用
   $("cTxt").textContent = "还没看完呢 · 才 "+S.fake+"% (3:20 神曲)";
   $("cGo").textContent = "硬走";
   confirmEl.classList.add("on");
@@ -617,9 +897,24 @@ $("cGo").addEventListener("click",()=>{
   byeGo(S.ended ? "end" : "quit");
 });
 
-/* ── Esc · 方向键音量 ── */
+/* ── 键盘: 暂停/音量/刷新 全没收 ── */
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter" && S.phase==="gate"){ startBtn.click(); return; }
+  if(S.phase==="stage" && !S.ended){
+    if(e.key===" "||e.key==="k"||e.key==="K"||e.key==="p"||e.key==="P"||e.key==="MediaPlayPause"){
+      e.preventDefault();
+      const p=v.play(); if(p&&p.catch) p.catch(function(){});
+      toast(pick(PAUSEQ)); return;
+    }
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
+      e.preventDefault();
+      toast((e.key==="ArrowUp"||e.key==="ArrowDown") ? "🔊 音量键被 🦠 没收了 · 只有 100%" : "进度条? 它装死了");
+      return;
+    }
+    if(e.key==="F5"||((e.ctrlKey||e.metaKey)&&(e.key==="r"||e.key==="R"))){
+      e.preventDefault(); toast("刷新? 想得美"); return;
+    }
+  }
   if(e.key==="Escape"){
     S.esc++;
     if(S.phase==="stage"){
@@ -627,20 +922,23 @@ document.addEventListener("keydown",e=>{
       toast(pick(ESCQ)); if(!isFs()) fs();
     }
   }
-  if((e.key==="ArrowUp"||e.key==="ArrowDown") && S.phase==="stage"){
-    e.preventDefault();
-    toast("🔊 音量键被 🦠 没收了 · 只有 100%");
-  }
 });
 
-/* ── 右键 ── */
+/* ── 右键 / 长按 / 拖拽 / 双击 / 捏合 / 下拉刷新 ── */
 document.addEventListener("contextmenu",e=>{
   if(S.phase==="stage"){ e.preventDefault(); S.rc++; toast(pick(RCQ)); }
 });
+document.addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault());
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{ e.preventDefault(); },{passive:false});
 
-/* ── 后退键 ── */
+/* ── 后退键 / 侧滑返回: 没路 ── */
 addEventListener("popstate",()=>{
-  if(S.phase==="stage"){ history.pushState({z:1},""); toast("后面没路了 · 往前看"); }
+  if(S.phase!=="bye"){
+    history.pushState({z:Date.now()},"");
+    if(S.phase==="stage") toast("后面没路了 · 往前看");
+  }
 });
 
 /* ── 关标签页 ── */
@@ -651,12 +949,14 @@ addEventListener("beforeunload",e=>{
   }
 });
 
-/* ── 切走又切回 ── */
+/* ── 切走又切回: 接着放 ── */
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){ S.hiddenAt=Date.now(); }
-  else{
-    if(S.phase==="stage" && Date.now()-S.hiddenAt>3000) toast("你回来啦? 感动 🥹");
+  else if(S.phase==="stage"){
+    if(!S.ended){ const p=v.play(); if(p&&p.catch) p.catch(function(){}); }
     wakeOn();
+    if(S.audio && S.audio.state==="suspended"){ const p=S.audio.resume(); if(p&&p.catch) p.catch(function(){}); }
+    if(S.hiddenAt && Date.now()-S.hiddenAt>3000) toast("你回来啦? 感染继续 🥹");
   }
 });
 
@@ -665,10 +965,37 @@ v.addEventListener("error",()=>{
   if(S.phase==="stage") toast("视频没加载出来 · 去 B 站看原版?",3000);
 });
 
+/* ── 看完那一刻: 蓝屏 ── */
+v.addEventListener("ended",onEnd);
+function onEnd(){
+  if(S.ended || S.phase!=="stage") return;
+  S.ended = true; S.loops++;
+  quitBtn.textContent = "放我走 →";
+  quitBtn.classList.add("tame");
+  S.gaveUp = true; S.giveUpUntil = Infinity;
+  toast("进度条终于 100% 了 (它动了一下)");
+  setTimeout(()=>{ if(S.phase==="stage" && !S.bsodOn) bsodStart(); }, 800);
+}
+function bsodStart(){
+  S.bsodOn = true;
+  bsod.classList.add("on");
+  bsPct.textContent = "0";
+  let p = 0;
+  const t = setInterval(()=>{
+    p += 3 + Math.floor(Math.random()*9);
+    if(p >= 100){
+      p = 100; clearInterval(t);
+      setTimeout(()=>{ if(S.phase==="stage") byeGo("end"); }, 650);
+    }
+    bsPct.textContent = p;
+  }, 130);
+}
+
 /* ── 告别 ── */
 function byeGo(reason){
   S.phase="bye";
   v.pause(); exitFs();
+  bsod.classList.remove("on"); S.bsodOn=false;
   $("stDodge").textContent=S.dodges;
   $("stEsc").textContent=S.esc;
   $("stRc").textContent=S.rc;
@@ -683,11 +1010,11 @@ function byeGo(reason){
 }
 $("loopBtn").addEventListener("click",()=>{
   bye.classList.remove("on");
-  S.phase="stage"; S.ended=false; S.stuck99=false;
+  S.phase="stage"; S.ended=false; S.stuck99=false; S.bsodOn=false;
   S.gaveUp=false; S.giveUpUntil=0;
-  quitBtn.textContent="退出"; quitBtn.classList.remove("tame");
+  quitBtn.textContent="✕ 退出"; quitBtn.classList.remove("tame");
   v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(function(){});
-  fs();
+  fs(); wakeOn();
   toast("🔁 接着循环 · 这回不问你走不走");
 });
 $("againBtn").addEventListener("click",()=>location.reload());
@@ -704,6 +1031,9 @@ $("shareBtn").addEventListener("click",async()=>{
     ta.remove();
   }
 });
+
+/* 从大门起就堵死后路 */
+history.pushState({z:0},"");
 </script>
 </body>
 </html>
