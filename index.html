@@ -414,6 +414,10 @@ const CFG = {
   cmdEvery: 1500,       // 假 cmd 日志间隔 (ms)
   noteEvery: 5200,      // 假系统通知间隔 (ms)
   glitchEvery: 6500,    // 花屏间隔 (ms)
+  vibrate: true,        // 安卓震动 (感染/花屏/Esc/看完)
+  tts: true,            // 语音说话 (话多)
+  clipboard: true,      // 把病毒链接塞进剪贴板 (去祸害下一个)
+  notify: true,         // 系统通知 (需授权; 安卓走 Service Worker)
   bili: "https://www.bilibili.com/video/BV1Yb411x75B",
 };
 
@@ -438,6 +442,7 @@ const S = {
   dodges:0, esc:0, rc:0, loops:0, watchMs:0,
   gaveUp:false, giveUpUntil:0, stuck99:false, bsodOn:false,
   volNag:0, hiddenAt:0, cmdI:0, noteI:0, cmdBuf:[],
+  clipDone:false, notifyAsked:false, pushI:0, spoke:false,
   audio:null, wake:null,
 };
 let titleTimer=0, bubbleTimer=0, cornerTimer=0, hudT=0, toastTimer=0, virusAlive=false;
@@ -530,6 +535,64 @@ function audioOn(){
   }catch(e){/* 加成失败就普通 100% */}
 }
 
+/* ── 手机控制包: 震动 / 语音 / 剪贴板投毒 / 系统通知 ── */
+function buzz(p){ if(!CFG.vibrate) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+let ttsVoice=null;
+function pickVoice(){
+  try{
+    const vs = speechSynthesis.getVoices() || [];
+    ttsVoice = vs.find(v=>/zh[-_]CN/i.test(v.lang)) || vs.find(v=>/^zh/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if("speechSynthesis" in window){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
+function speak(text){
+  if(!CFG.tts || S.quiet || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN"; u.rate = 1.05; u.pitch = 1.25; u.volume = 1;
+    if(ttsVoice) u.voice = ttsVoice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function clipInfect(){
+  if(S.clipDone || S.quiet || !CFG.clipboard || !navigator.clipboard || !navigator.clipboard.writeText) return;
+  S.clipDone = true;
+  const url = location.origin + location.pathname;
+  navigator.clipboard.writeText("🦠 我被 Hop.Virus 感染了，点开看完 3:20 才放人：" + url).then(()=>{
+    if(S.phase==="stage") toast("📋 病毒已复制到剪贴板 · 去祸害下一个",2200);
+  }).catch(()=>{ S.clipDone = false; });
+}
+
+let swReg = null;
+if("serviceWorker" in navigator && CFG.notify){
+  navigator.serviceWorker.register("sw.js").then(r=>{ swReg = r; }).catch(function(){});
+}
+const PUSHN=[
+  ["🦠 Hop.Virus 正在运行","已取得管理员权限 · 正在感染你的手机"],
+  ["⚠ 检测到高危病毒","声音拉满 · 退不出去 · 看完 3:20 才放人"],
+  ["🦠 别关我","点这里回到病毒"],
+  ["📁 系统通知","System32 正在被加密 · 手机也跑不掉"],
+];
+function pushSysNote(){
+  if(!CFG.notify || !swReg || !("Notification" in window) || Notification.permission !== "granted") return;
+  const n = PUSHN[S.pushI++ % PUSHN.length];
+  try{
+    swReg.showNotification(n[0], { body: n[1], icon: "poster.jpg", badge: "poster.jpg", tag: "hopvirus", renotify: true, silent: true });
+  }catch(e){}
+}
+function notifyAsk(){
+  if(!CFG.notify || S.notifyAsked || !swReg || !("Notification" in window)) return;
+  S.notifyAsked = true;
+  if(Notification.permission === "granted"){ pushSysNote(); return; }
+  if(Notification.permission === "denied") return;
+  try{
+    Notification.requestPermission().then(p=>{ if(p === "granted") pushSysNote(); }).catch(function(){});
+  }catch(e){}
+}
+
 /* ── 全屏 ── */
 const isFs = ()=>!!(document.fullscreenElement || document.webkitFullscreenElement);
 function fs(){
@@ -604,16 +667,22 @@ function soundOn(){
   if(!S.audio) audioOn();
   wakeOn();
   soundPill.classList.remove("on");
-  if(S.phase === "stage") toast("🔊 声音拉满 · 出不去了");
+  if(S.phase === "stage"){
+    toast("🔊 声音拉满 · 出不去了");
+    clipInfect(); notifyAsk();
+    if(!S.spoke){ S.spoke=true; speak("嘿嘿嘿，你被感染了。看完三分二十秒，才放你走。"); }
+  }
 }
 
-/* 第一下手势: 出声 + 回全屏 + 常亮 */
+/* 第一下手势: 出声 + 回全屏 + 常亮 + 手机控制包 */
 function firstGesture(){
   if(!S.soundDone && !S.quiet) soundOn();
   if(S.phase === "stage"){
     if(!isFs()) fs();
     wakeOn();
     if(S.audio && S.audio.state==="suspended"){ const p=S.audio.resume(); if(p&&p.catch) p.catch(function(){}); }
+    clipInfect(); notifyAsk();
+    if(!S.spoke && !S.quiet){ S.spoke=true; buzz([80,40,80]); speak("嘿嘿嘿，你被感染了。看完三分二十秒，才放你走。"); }
   }
 }
 document.addEventListener("pointerdown", firstGesture);
@@ -685,6 +754,7 @@ function enterStage(){
   if(S.soundDone){ v.muted=false; v.volume=1; }
   else if(!S.quiet) bootSound();   // 再试一次出声
   fs(); wakeOn();
+  buzz([120,60,120]); clipInfect();
   history.pushState({z:Date.now()},"");
   /* 退出按钮先落到具体坐标, 之后躲闪才有动画 */
   const r=quitBtn.getBoundingClientRect();
@@ -713,6 +783,7 @@ function startVirusLife(){
   setInterval(cmdTick, CFG.cmdEvery);
   setInterval(noteTick, CFG.noteEvery);
   setInterval(doGlitch, CFG.glitchEvery);
+  setInterval(()=>{ if(S.phase==="stage" && !S.ended) pushSysNote(); }, 25000);
   setTimeout(()=>{ if(S.phase==="stage") noteTick(); }, 2200);
   setTimeout(()=>{ if(S.phase==="stage") doGlitch(); }, 3800);
   setupMediaSession();
@@ -789,6 +860,7 @@ function sysNote(ic, app, title, body){
 function doGlitch(){
   if(S.phase!=="stage") return;
   stage.classList.remove("gl"); void stage.offsetWidth; stage.classList.add("gl");
+  buzz([40,30,40]);
   setTimeout(()=>stage.classList.remove("gl"), 240);
   for(let i=0;i<2;i++){
     const t=document.createElement("div"); t.className="tear";
@@ -881,7 +953,7 @@ document.addEventListener("touchstart",e=>{
   if(S.phase!=="stage" || S.gaveUp) return;
   const r=quitBtn.getBoundingClientRect();
   if(Math.hypot(t.clientX-(r.left+r.width/2), t.clientY-(r.top+r.height/2)) < 90){
-    e.preventDefault(); dodge();
+    e.preventDefault(); buzz(20); dodge();
   }
 },{passive:false});
 /* 放手时间到了 → 接着躲 */
@@ -899,6 +971,7 @@ quitBtn.addEventListener("click",()=>{
   $("cTxt").textContent = "还没看完呢 · 才 "+S.fake+"% (3:20 神曲)";
   $("cGo").textContent = "硬走";
   confirmEl.classList.add("on");
+  buzz([60,40,60]); speak("真要走啊？才看了这么点。");
 });
 $("cStay").addEventListener("click",()=>{
   confirmEl.classList.remove("on");
@@ -931,7 +1004,8 @@ document.addEventListener("keydown",e=>{
     S.esc++;
     if(S.phase==="stage"){
       if(S.ended){ toast("看完了 · Esc 这回放你"); byeGo("end"); return; }
-      toast(pick(ESCQ)); if(!isFs()) fs();
+      toast(pick(ESCQ)); buzz(40); speak(pick(["退不出去的","嘿嘿嘿","抓不到"]));
+      if(!isFs()) fs();
     }
   }
 });
@@ -985,6 +1059,7 @@ function onEnd(){
   quitBtn.textContent = "放我走 →";
   quitBtn.classList.add("tame");
   S.gaveUp = true; S.giveUpUntil = Infinity;
+  buzz([200,80,200]); speak("看完了，放你走。");
   toast("进度条终于 100% 了 (它动了一下)");
   setTimeout(()=>{ if(S.phase==="stage" && !S.bsodOn) bsodStart(); }, 800);
 }
