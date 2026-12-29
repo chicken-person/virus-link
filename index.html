@@ -404,7 +404,7 @@ video{-webkit-user-drag:none}
 const CFG = {
   video:  "hop.mp4",    // 视频 (和本页同目录)
   poster: "poster.jpg", // 封面
-  gain:   1.55,         // 音量加成: 1 = 标准100%, 1.55 = 比满还满 55%
+  gain:   2.4,          // 响度加成: 1 = 原片 100%, 2.4 = +7.6dB 冲进限幅器 (比满还满)
   dodgeDist: 130,       // 退出按钮的躲闪半径 (px)
   dodgeMax:  5,         // 追它 N 次才放手
   giveUpSec: 5,         // 放手几秒
@@ -507,17 +507,24 @@ volBtn.addEventListener("click",()=>{
   toast(pick(["🔊 100% · 锁死 · 想调? 找病毒谈","🔒 只有 100% · 没得谈","🦠: 音量? 我说了算"]));
 });
 
-/* ── Web Audio 音量加成 (比 100% 还响) ── */
+/* ── Web Audio 响度加成: 增益 × 限幅器 = 比 100% 还响, 又不破音 ──
+   注意: 网页改不了手机的系统音量, 这里只把「相对音量」拉满;
+   iOS 上 Web Audio 默认会被静音键掐掉 → 先切 playback 音频会话, 老 iOS 干脆走原生播放 */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 function audioOn(){
   try{
+    if(IS_IOS){
+      if(!navigator.audioSession) return;
+      try{ navigator.audioSession.type = "playback"; }catch(e){}
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
     const src = ctx.createMediaElementSource(v);
     const g = ctx.createGain(); g.gain.value = CFG.gain;
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value=-16; comp.knee.value=22; comp.ratio.value=5;
-    comp.attack.value=.004; comp.release.value=.22;
-    src.connect(g); g.connect(comp); comp.connect(ctx.destination);
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value=-3; lim.knee.value=3; lim.ratio.value=20;
+    lim.attack.value=.003; lim.release.value=.12;
+    src.connect(g); g.connect(lim); lim.connect(ctx.destination);
     ctx.resume();
     S.audio = ctx;
   }catch(e){/* 加成失败就普通 100% */}
