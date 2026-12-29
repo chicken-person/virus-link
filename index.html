@@ -105,7 +105,7 @@ video{-webkit-user-drag:none}
   opacity:.92;pointer-events:none;transition:opacity .4s;
 }
 #cmdbg .cbar{padding:5px 9px;font-size:10px;color:#6f7a8b;background:rgba(21,25,34,.9);border-bottom:1px solid #222938;display:flex;justify-content:space-between;gap:8px}
-#cmdlines{padding:7px 9px;font-size:10.5px;line-height:1.65;color:#5ee27b;white-space:pre-wrap;word-break:break-all;height:52px;overflow:hidden}
+#cmdlines{padding:7px 9px;font-size:10.5px;line-height:1.65;color:#5ee27b;white-space:pre;height:52px;overflow:hidden}
 
 /* ── 假系统通知 ── */
 #sysnotes{
@@ -708,17 +708,17 @@ function startVirusLife(){
 
 /* ── 假 cmd 日志 ── */
 const CMDL=[
-  "> 正在感染 C:\\Users\\你\\DCIM\\自拍.jpg ... 完成",
-  "> 正在感染 C:\\Users\\你\\Desktop\\毕业论文(最终版).docx ... 完成",
-  "> 正在删除 回收站 (2,341 项) ... 完成",
+  "> 感染 DCIM\\自拍.jpg ... 完成",
+  "> 感染 毕业论文(最终版).docx ... 完成",
+  "> 删除 回收站 (2,341 项) ... 完成",
   "> 音量 → 100% [已锁定]",
   "> 退出按钮 → 逃跑模式 [已激活]",
   "> 进度条 → 装死 [已激活]",
-  "> 正在加密 D:\\游戏存档\\ ... 37%",
-  "> 正在向通讯录 187 位好友 传播 ...",
+  "> 加密 D:\\游戏存档\\ ... 37%",
+  "> 向通讯录 187 位好友 传播 ...",
   "> hop.exe 已取得管理员权限",
   "> 系统还原点 已删除",
-  "> 正在写回 C:\\Windows\\System32\\hop.dll",
+  "> 写回 System32\\hop.dll ... 完成",
   "> 暂停键 → 没收 [已激活]",
   "> 返回键 → 已堵死 [已激活]",
   "> 检测到 3:20 神曲 · 必须听完",
